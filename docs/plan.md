@@ -226,7 +226,7 @@ Gelezen op 22 december 2026. Dit is een samenvatting door een programmeur, geen 
 
 - **Nieuwe client-ID's zijn gepauzeerd.** Zonder client-ID kan een nieuwe app de data-API niet gebruiken. iRacing meldt heropening op het forum en in de release notes, zonder datum ([registratie](https://oauth.iracing.com/oauth2/book/client_registration.html), [supportartikel](https://support.iracing.com/support/solutions/articles/31000177790-oauth-client-credentials)).
 - **Inloggen met e-mail en wachtwoord via een andere app bestaat niet meer** sinds 9 december 2025. iRacing raadt leden aan hun gegevens nooit aan een andere app te geven ([supportartikel](https://support.iracing.com/support/solutions/articles/31000173894-enabling-or-disabling-legacy-read-only-authentication)).
-- **Als het weer opengaat:** een app die je verspreidt, moet de gebruiker laten inloggen op de pagina van iRacing zelf ("authorization code" met PKCE). De variant met wachtwoord is alleen voor een handvol vooraf aangemelde gebruikers ([documentatie](https://oauth.iracing.com/oauth2/book/authorization_code_flow.html), [beperkte variant](https://oauth.iracing.com/oauth2/book/password_limited_flow.html)). Of inloggen kan terugkeren naar een app op de eigen pc, staat niet in de gelezen documentatie.
+- **Als het weer opengaat:** een app die je verspreidt, moet de gebruiker laten inloggen op de pagina van iRacing zelf ("authorization code" met PKCE). De variant met wachtwoord is alleen voor een paar vooraf aangemelde gebruikers, dus niet voor een app die je verspreidt ([documentatie](https://oauth.iracing.com/oauth2/book/authorization_code_flow.html), [beperkte variant](https://oauth.iracing.com/oauth2/book/password_limited_flow.html)). Of inloggen kan terugkeren naar een app op de eigen pc, staat niet in de gelezen documentatie.
 - **Geen omweg:** de website uitlezen met een script mag niet zonder schriftelijke toestemming ([Conditions of Use](https://iracingstudios.com/legal/conditions-of-use/)). Ook geen client-ID van een andere app lenen.
 
 De lokale telemetrie (SDK) is een aparte weg en heeft geen login nodig.
@@ -268,7 +268,7 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 | **1.0** | Installer, updates, definitieve UI-stijl | Een ander kan de Hub zonder hulp installeren |
 | **Daarna** | Server voor teams, browserdashboard, data-API | Alleen als er vraag is en de regels het toelaten |
 
-- 0.1 en 0.2 hebben geen telemetrie nodig, dus ook nog geen submodule. Alleen de iRating-formule komt uit `Data`: koppel de submodule daarom bij die module, of schuif iRating door naar 0.2.
+- 0.1 gebruikt uit `Data` alleen de iRating-formule. Zo wordt de submodule meteen getest met iets kleins. Live telemetrie komt vanaf 0.3.
 - 0.3 wacht op de nieuwe layoutbasis en extra telemetrievelden in de overlay.
 - 0.2 en 0.3 kunnen van plaats wisselen.
 
