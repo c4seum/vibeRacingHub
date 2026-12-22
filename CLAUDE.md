@@ -9,6 +9,7 @@ Overkoepelende Windows-app voor racetools die niet in vibeRacingOverlays horen. 
 - Een blok leest zijn waarden in `Read` en tekent alleen opnieuw als die veranderen. Houd dat zo: rond waarden af op wat je ziet.
 - `external/vibeRacingOverlays`: submodule. Staat nu op een commit van `main`, omdat de telemetrie die het dashboard nodig heeft nog in geen release zit. Zet hem op de eerstvolgende releasetag.
 - `tests/vibeRacingHub.Tests`: gewoon programma zonder pakketten. Draai na elke wijziging `dotnet run -c Release --project tests/vibeRacingHub.Tests`, en bekijk `vibeRacingDash.exe --snapshot MAP`.
+- `tools/vibeRacingHub.FpsTest`: FPS-meting met iRacing (uitleg in `README.md`). Sluit en start de overlay van de gebruiker, dus draai hem niet zelf terwijl iRacing open is. Test met `--overlay EXE` achter het testprogramma: die start een kopie met een eigen instellingenmap.
 - Code en commentaar in het Engels, teksten op het scherm in het Nederlands.
 - Test een echt venster met `--data MAP`, dan blijven de instellingen van de gebruiker onaangeraakt.
 

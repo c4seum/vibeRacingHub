@@ -29,6 +29,7 @@ settings.local.json
 *.ibt
 *.sto
 local-data/
+metingen/
 
 # Logs en Windows
 *.log

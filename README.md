@@ -22,6 +22,27 @@ Zonder `--demo` wacht het dashboard op iRacing. Rechtsklik kiest het scherm en d
 
 Testen: `dotnet run -c Release --project tests/vibeRacingHub.Tests`. Alle pagina's als afbeelding: `--snapshot MAP`.
 
+## FPS meten
+
+Meet hoeveel FPS de overlay en het dashboard kosten: niets aan, alleen de overlay, alleen het dashboard en allebei. Drie rondes in wisselende volgorde, samen ongeveer 13 minuten.
+
+1. Zet de FPS-begrenzing in de grafische opties van iRacing tijdelijk uit. Een begrenzing verbergt het verlies.
+2. Start de overlay met je gewone widgets en sluit een eigen dashboard.
+3. Open een AI-sessie op je eigen pc die minstens 20 minuten duurt. Stap in en blijf stilstaan in de pitbox.
+4. Start de meting, klik op iRacing en raak muis en toetsenbord niet meer aan.
+
+```powershell
+dotnet run -c Release --project tools/vibeRacingHub.FpsTest
+```
+
+- **Stoppen** kan met `Ctrl+C`. De overlay wordt daarna altijd weer gestart, met zijn hoofdvenster geminimaliseerd. Sluit het venster van de meting niet met het kruisje: dan gebeurt dat niet.
+- **Online** weigert het programma te meten. Het leest iRacing alleen uit en verstuurt niets.
+- **Haperingen** worden gemeten als NVIDIA FrameView op de pc staat. Windows vraagt daarvoor één keer om beheerdersrechten. Zeg je nee, dan geeft iRacing alleen de gemiddelde FPS.
+- **Geen replay:** daarin verbergen de meeste widgets zich, dus dan lijkt de overlay te licht.
+- **Resultaten** komen in `metingen`. Andere opties: `-- --help`.
+
+Stilstaan in de pitbox geeft een eerlijke vergelijking tussen de vier standen, maar niet de FPS van een volle startronde.
+
 ## Plaats naast de andere projecten
 
 | Project | Waarvoor | Relatie met de Hub |

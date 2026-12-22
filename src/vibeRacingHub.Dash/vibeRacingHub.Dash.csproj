@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\external\vibeRacingOverlays\src\vibeRacingOverlays.Data\vibeRacingOverlays.Data.csproj" />
     <InternalsVisibleTo Include="vibeRacingHub.Tests" />
+    <InternalsVisibleTo Include="vibeRacingFpsTest" />
   </ItemGroup>
 
 </Project>

@@ -299,7 +299,7 @@ Race, liggend
 **FPS-impact:** nog niet gemeten; elk extra venster kost iets. Dus meten voordat het standaard aan staat:
 
 - Tekstblokken op 10 Hz, toerental en pedalen op 20 Hz, alleen hertekenen bij verandering. Zo is het gebouwd.
-- Meet dezelfde replay of AI-race drie keer met en drie keer zonder dashboard. Noteer gemiddelde FPS en de 1% laagste.
+- Meet met `tools/vibeRacingHub.FpsTest` (uitleg in de [README](../README.md#fps-meten)): stilstaand in de pitbox van een AI-sessie, niet in een replay. In een replay verbergen de meeste widgets zich.
 - Voorstel voor de grens: niet meer dan 1% verlies gemiddeld en geen zichtbare haperingen.
 - Test ook een dashboardscherm met een andere verversingssnelheid dan de drie raceschermen.
 
@@ -388,7 +388,7 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 | **Versie 1.0** | Installer en updates van de Hub, definitieve UI-stijl | Hub | Een ander kan de Hub zonder hulp installeren |
 | **Daarna** | Server voor teams, browserdashboard, data-API | | Alleen als er vraag is en de regels het toelaten |
 
-- **Vóór stap 2:** een FPS-meting met iRacing in vier standen: niets aan, alleen de overlay, alleen het dashboard, allebei. Dan is bekend waar de FPS heen gaat voordat er dashboards bij komen.
+- **Vóór stap 2:** een FPS-meting met iRacing (het programma ervoor is klaar) in vier standen: niets aan, alleen de overlay, alleen het dashboard, allebei. Dan is bekend waar de FPS heen gaat voordat er dashboards bij komen.
 - Stap 3 kan naast stap 2 lopen, omdat het in een andere repository gebeurt.
 - Meet daarna opnieuw na elk nieuw dashboard, niet pas na het laatste.
 

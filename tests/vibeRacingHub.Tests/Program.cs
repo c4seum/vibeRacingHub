@@ -19,7 +19,7 @@ namespace vibeRacingHub.Tests
             Console.WriteLine("FOUT  " + what + ": verwacht <" + expected + ">, kreeg <" + got + ">");
         }
 
-        static int Main()
+        static int Main(string[] args)
         {
             Formats();
             Fuel();
@@ -27,6 +27,9 @@ namespace vibeRacingHub.Tests
             ScreenChoice();
             SettingsFile();
             Demo();
+            FpsTests.Run(Equal, Equal, Equal);
+            int i = Array.IndexOf(args, "--overlay");
+            if (i >= 0) FpsTests.RealPrograms(args[i + 1], Equal, Equal);
             Console.WriteLine(count - failed + " van " + count + " goed");
             return failed == 0 ? 0 : 1;
         }
