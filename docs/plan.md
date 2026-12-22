@@ -111,7 +111,7 @@ De telemetrie draait alleen als een onderdeel die nodig heeft. Een open Hub met 
 - **Eigen installatie per programma**, per gebruiker en zonder beheerdersrechten, zoals de overlay nu.
 - De Hub vindt de overlay via de bestaande Windows-registratie (map en versie). Bij een draagbare versie wijst de gebruiker de exe aan.
 - **Versie 0.1:** een script maakt een lokale testversie. Nog geen installer.
-- **Vanaf 1.0:** probeer [Velopack](https://docs.velopack.io/getting-started/wpf), dat installer en automatische updates levert. Het alternatief is de `Setup` van de overlay algemener maken. Die staat nu vast op één programma.
+- **Vanaf 1.0:** probeer [Velopack](https://docs.velopack.io/getting-started/csharp), dat installer en automatische updates levert. Het alternatief is de `Setup` van de overlay algemener maken. Die staat nu vast op één programma.
 - **Updates van een privé-repository:** de updatecontrole van de overlay werkt alleen met openbare releases. Zolang de Hub privé is, installeer je updates met de hand. Bouw nooit een GitHub-sleutel in de app in. Later kan de broncode publiek worden, of alleen een aparte repository met releases.
 - De Hub meldt later ook een nieuwe versie van de overlay en opent de releasepagina. De overlay bijwerken blijft een keuze van de gebruiker.
 
