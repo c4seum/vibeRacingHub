@@ -15,7 +15,7 @@ Overkoepelende Windows-app voor racetools die niet in vibeRacingOverlays horen. 
 ## Vaste grenzen
 - **De overlay werkt altijd zonder Hub.** De overlay kent de Hub niet. De Hub leest of schrijft nooit `settings.json` van de overlay.
 - **Geen kopie van `vibeRacingOverlays.Data`.** Verbeteringen aan telemetrie of rekenwerk gaan in de repository van de overlay. Bewerk nooit bestanden in de submodule vanuit dit project.
-- **Lage FPS-belasting.** Lees alleen telemetrie als een onderdeel die nodig heeft. Gebruik `SourceMode.IRacing` buiten demo's: `Auto` levert zonder iRacing een nagemaakte race.
+- **Zo min mogelijk FPS-verlies is de belangrijkste eis** (gebruiker, 23-12-2026) en gaat boven uiterlijk en gemak. Zie `docs/plan.md`, "FPS en programmeertaal". Geen webtechniek voor iets dat tijdens het rijden draait. Lees alleen telemetrie als een onderdeel die nodig heeft. Gebruik `SourceMode.IRacing` buiten demo's: `Auto` levert zonder iRacing een nagemaakte race.
 - **iRacing:** vraag nooit om een iRacing-wachtwoord. Toon, bewaar en verstuur geen namen of customer-ID's van anderen zonder hun toestemming. Geen scraping. Zie `docs/plan.md`, hoofdstuk 7, en controleer de bronnen opnieuw voordat je iets met de data-API bouwt.
 - **Geen definitieve huisstijl.** Die volgt later uit de nieuwe UI-stijl van vibeRacingOverlays. Gebruik tot die tijd neutrale kleuren op één centrale plek.
 - Neem ideeën over van andere apps, geen code, logo's, afbeeldingen of teksten.

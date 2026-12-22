@@ -4,6 +4,7 @@ Opgesteld op 22 december 2026, bijgewerkt op 23 december: de Hub wordt een centr
 
 ## 1. Samenvatting
 
+- **Belangrijkste eis:** zo min mogelijk FPS-verlies in iRacing. Bij elke keuze gaat dat voor uiterlijk en gemak ([FPS en programmeertaal](#fps-en-programmeertaal)).
 - **Vorm:** één Hub met een tegel per onderdeel. Vanuit de tegel installeer, start, toon, stop en werk je bij. Overlays, dashboards en liveries blijven eigen programma's; planners openen in de Hub.
 - **OpenAEC Installer:** het idee nemen we over, de code niet. We bouwen de tegelpagina zelf in WPF ([hoofdstuk 4](#4-architectuur)).
 - **Meerdere dashboards** in één programma, elk op een eigen scherm, zodat er maar één keer gelezen en gerekend wordt.
@@ -130,6 +131,35 @@ external/
   vibeRacingOverlays        git-submodule op een vaste releasetag
 ```
 
+### FPS en programmeertaal
+
+FPS-verlies is de belangrijkste eis. De tekentechniek en hoe vaak je tekent wegen daarbij zwaarder dan de taal: al het rekenwerk in C# kost maar ongeveer 0,24% van één processorkern.
+
+Gemeten op 23 december 2026 met een Ryzen 7 5800X3D en RTX 4070 SUPER, **zonder race**, één keer 20 seconden met één dashboard schermvullend op 2560 x 1440:
+
+| Programma | Eén processorkern | Videokaart |
+|---|---|---|
+| Dashboard, nagemaakte race | 3,4% (eerder 5 tot 6%) | 1,0% |
+| De overlay zoals die toen open stond | 16 tot 18% | 4,6% |
+
+Dit zijn geen FPS-cijfers. De videokaart draait zonder race op een lagere snelheid, dus de percentages kunnen tijdens een race anders zijn. Welke widgets de overlay toen toonde, is niet vastgelegd. Het geeft wel aan waar waarschijnlijk de meeste winst zit: **in de overlay**.
+
+| Onderdeel | Keuze | Waarom |
+|---|---|---|
+| Telemetrie en rekenwerk | C#, bestaande code | Al heel licht. Herschrijven in C++ of Rust levert hier vrijwel niets op |
+| Dashboards | C# met WPF, ondoorzichtig venster | Licht genoeg om mee te beginnen, en de overlay-code past er direct in |
+| Dashboards, als de meting tegenvalt | C# met Direct2D | Vervangt alleen het tekenen. Rekenwerk en indeling blijven |
+| Hub en planners | C# met WPF | Hoeft tijdens het rijden niets te doen |
+| Webtechniek (Electron, Tauri, browser) | Niet voor iets dat tijdens het rijden draait | Start eigen browserprocessen op de race-pc |
+| Liveries (Electron) | Blijft zo | Gebruik je niet tijdens het rijden. De Hub zet het niet in een raceprofiel en waarschuwt als het nog open staat |
+
+Regels voor alles wat we bouwen:
+
+1. **Tijdens een race doet de Hub niets:** geen animaties, geen updatecontrole en geen telemetrie. Hij kan zichzelf na "Start alles" ook helemaal afsluiten.
+2. **Alleen tekenen wat verandert**, met een lagere processorprioriteit dan iRacing en nooit doorzichtig als dat niet nodig is.
+3. **Eén grens voor alles samen:** overlay, dashboards en Hub, niet per programma. Voorstel: niet meer dan 1% FPS-verlies gemiddeld en geen zichtbare haperingen.
+4. **Eerst meten, dan uitbreiden.** Komt een nieuw dashboard boven de grens, dan gaat het niet mee.
+
 ### Zelfde data als de overlays
 
 iRacing zet zijn telemetrie in gedeeld geheugen. Dat is al de centrale bron: overlays en dashboards lezen dezelfde waarden, alleen-lezen, zonder dat iRacing iets extra hoeft te doen. Het rekenwerk komt voor beide uit `vibeRacingOverlays.Data`, een los project zonder UI.
@@ -140,7 +170,7 @@ iRacing zet zijn telemetrie in gedeeld geheugen. Dat is al de centrale bron: ove
 |---|---|
 | Alles volgen en berekenen, 60 en 20 keer per seconde | ongeveer 0,24% |
 | Het resultaat (75 kB) 20 keer per seconde als JSON doorgeven, alleen het schrijven | ongeveer 2% |
-| Eén dashboard tekenen op 2560 x 1440 | 5 tot 6% |
+| Eén dashboard op 2560 x 1440, vooral tekenen | 3 tot 6% |
 
 Het lezen uit het geheugen van iRacing zelf zit hier niet in; dat moet nog met iRacing worden gemeten. Een compacter eigen formaat dan JSON wordt goedkoper, maar elk programma moet het dan ook weer inlezen. Tekenen is het dure deel, niet rekenen.
 
@@ -264,7 +294,7 @@ Race, liggend
 - Onthoud de monitor als apparaat, niet als "scherm 4". Is hij weg, open dan niets over het racebeeld heen.
 - Het tekenwerk van de overlay zit nog in de overlay-app zelf. Het dashboard tekent daarom zijn eigen, eenvoudige blokken. Later kan de nieuwe UI-stijl worden overgenomen.
 
-**Stand op 22 december 2026:** de drie pagina's werken met de demo, liggend en staand. Schermkeuze, een ontbrekend scherm en onleesbare instellingen zijn getest op een pc met twee schermen. In de demo gebruikt het dashboard ongeveer 5% van één processorkern op 2560 x 1440. Nog niet getest: met iRacing zelf, met vier schermen, en een scherm dat tijdens het rijden wegvalt.
+**Stand op 22 december 2026:** de drie pagina's werken met de demo, liggend en staand. Schermkeuze, een ontbrekend scherm en onleesbare instellingen zijn getest op een pc met twee schermen. In de demo gebruikt het dashboard 3 tot 6% van één processorkern op 2560 x 1440. Nog niet getest: met iRacing zelf, met vier schermen, en een scherm dat tijdens het rijden wegvalt.
 
 **FPS-impact:** nog niet gemeten; elk extra venster kost iets. Dus meten voordat het standaard aan staat:
 
@@ -358,8 +388,9 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 | **Versie 1.0** | Installer en updates van de Hub, definitieve UI-stijl | Hub | Een ander kan de Hub zonder hulp installeren |
 | **Daarna** | Server voor teams, browserdashboard, data-API | | Alleen als er vraag is en de regels het toelaten |
 
+- **Vóór stap 2:** een FPS-meting met iRacing in vier standen: niets aan, alleen de overlay, alleen het dashboard, allebei. Dan is bekend waar de FPS heen gaat voordat er dashboards bij komen.
 - Stap 3 kan naast stap 2 lopen, omdat het in een andere repository gebeurt.
-- Meet de FPS met iRacing na het eerste extra dashboard, niet pas na het laatste.
+- Meet daarna opnieuw na elk nieuw dashboard, niet pas na het laatste.
 
 ## 9. Open keuzes
 
@@ -380,3 +411,4 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 | 23-12-2026 | De Hub wordt het centrale programma om overlays, dashboards, team en toekomstige onderdelen aan te sturen, met een tegel per onderdeel |
 | 23-12-2026 | Er komen meerdere dashboards met zoveel mogelijk race-informatie |
 | 23-12-2026 | Dashboards gebruiken dezelfde data als de overlays |
+| 23-12-2026 | Zo min mogelijk FPS-verlies is de belangrijkste eis en gaat boven al het andere |
