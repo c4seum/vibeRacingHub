@@ -2,7 +2,7 @@
 
 Eén startpunt voor racetools rond iRacing die niet in een overlay horen: programma's starten, races plannen, teamindeling en een dashboard voor een extra monitor.
 
-> **Status:** in aanbouw. Het dashboard komt als eerste en werkt met een demo; het is nog niet met iRacing zelf getest. Er is nog geen installer.
+> **Status:** in aanbouw. Een eerste dashboard werkt met een demo; het is nog niet met iRacing zelf getest. Het plan is nu een centrale Hub met een tegel per onderdeel en meerdere dashboards. Er is nog geen installer.
 
 - [Plan](docs/plan.md): architectuur, ideeën, regels van iRacing, fasering en open keuzes
 - [Schets van het hoofdscherm](docs/schets-hoofdscherm.svg)
