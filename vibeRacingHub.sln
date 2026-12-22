@@ -1,0 +1,51 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{BD92ED08-14A4-4FD3-A190-9232350F785C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "vibeRacingHub.Dash", "src\vibeRacingHub.Dash\vibeRacingHub.Dash.csproj", "{D3D0ACF0-5133-410E-93AD-E3C393FC2ECE}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "external", "external", "{C6B60553-ED81-492C-B264-6B8090F86EAC}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "vibeRacingOverlays", "vibeRacingOverlays", "{4D7A5F95-AEF6-485B-8C5F-F95C5DE8D8FF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{328CA1C7-305F-42D3-83AA-13178C470E09}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "vibeRacingOverlays.Data", "external\vibeRacingOverlays\src\vibeRacingOverlays.Data\vibeRacingOverlays.Data.csproj", "{E808D583-11AB-4F77-BA85-1F2ADABE8521}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{59CFF407-9C0C-43FF-8E64-C52C291BD3EC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "vibeRacingHub.Tests", "tests\vibeRacingHub.Tests\vibeRacingHub.Tests.csproj", "{58C60F5C-B256-4AF9-A342-83C466444BEC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D3D0ACF0-5133-410E-93AD-E3C393FC2ECE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D3D0ACF0-5133-410E-93AD-E3C393FC2ECE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D3D0ACF0-5133-410E-93AD-E3C393FC2ECE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D3D0ACF0-5133-410E-93AD-E3C393FC2ECE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E808D583-11AB-4F77-BA85-1F2ADABE8521}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E808D583-11AB-4F77-BA85-1F2ADABE8521}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E808D583-11AB-4F77-BA85-1F2ADABE8521}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E808D583-11AB-4F77-BA85-1F2ADABE8521}.Release|Any CPU.Build.0 = Release|Any CPU
+		{58C60F5C-B256-4AF9-A342-83C466444BEC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{58C60F5C-B256-4AF9-A342-83C466444BEC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{58C60F5C-B256-4AF9-A342-83C466444BEC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{58C60F5C-B256-4AF9-A342-83C466444BEC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D3D0ACF0-5133-410E-93AD-E3C393FC2ECE} = {BD92ED08-14A4-4FD3-A190-9232350F785C}
+		{4D7A5F95-AEF6-485B-8C5F-F95C5DE8D8FF} = {C6B60553-ED81-492C-B264-6B8090F86EAC}
+		{328CA1C7-305F-42D3-83AA-13178C470E09} = {4D7A5F95-AEF6-485B-8C5F-F95C5DE8D8FF}
+		{E808D583-11AB-4F77-BA85-1F2ADABE8521} = {328CA1C7-305F-42D3-83AA-13178C470E09}
+		{58C60F5C-B256-4AF9-A342-83C466444BEC} = {59CFF407-9C0C-43FF-8E64-C52C291BD3EC}
+	EndGlobalSection
+EndGlobal

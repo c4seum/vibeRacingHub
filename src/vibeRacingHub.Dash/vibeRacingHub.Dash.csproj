@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET 10 once its SDK is on the build PC (docs/plan.md, chapter 4) -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>vibeRacingDash</AssemblyName>
+    <RootNamespace>vibeRacingHub.Dash</RootNamespace>
+    <Version>0.1.0</Version>
+    <Product>vibeRacingHub Dashboard</Product>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\external\vibeRacingOverlays\src\vibeRacingOverlays.Data\vibeRacingOverlays.Data.csproj" />
+    <InternalsVisibleTo Include="vibeRacingHub.Tests" />
+  </ItemGroup>
+
+</Project>

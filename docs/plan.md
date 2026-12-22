@@ -1,11 +1,11 @@
 # Plan vibeRacingHub
 
-Opgesteld op 22 december 2026. Dit is een voorstel: er is nog niets gebouwd en de keuzes in [hoofdstuk 9](#9-open-keuzes) zijn aan de gebruiker.
+Opgesteld op 22 december 2026. De gebruiker koos dezelfde dag om met het dashboard te beginnen; de eerste versie daarvan is gebouwd. De overige keuzes in [hoofdstuk 9](#9-open-keuzes) zijn nog open.
 
 ## 1. Samenvatting
 
 - **Vorm:** een mengvorm. Eén Hub-venster met lichte planners en rekenhulpen erin. De overlay, liveries en het dashboard draaien als eigen programma's die de Hub start.
-- **Eerste versie:** programma's starten, startprofielen, brandstof vooraf berekenen en iRating berekenen. Zonder server, account of iRacing-login.
+- **Eerst het dashboard**, daarna programma's starten, startprofielen, brandstof vooraf berekenen en iRating berekenen. Zonder server, account of iRacing-login.
 - **Telemetrie:** de Hub gebruikt `vibeRacingOverlays.Data` rechtstreeks uit de repository van de overlay, vastgezet op een release. Er komt geen kopie.
 - **Dashboard op een vierde monitor:** een gewoon venster in een eigen proces. Een browserversie voor tablet of telefoon kan later.
 - **Team en planning:** eerst lokaal, met bestanden en tekst om te delen. Live delen vraagt een server en komt pas als het lokaal bevalt.
@@ -30,7 +30,7 @@ Omvang is relatief: **S** is een los scherm of rekenhulp, **M** heeft eigen opsl
 | **Stintplanner** | Endurancerijders | Wie rijdt wanneer, met pitstops en eindtijd | M | Brandstof vooraf, stoptijd, rijders | 0.2 |
 | **Eventplanning** | Teamleiders | Agenda met tijdzones, taken en agenda-export (`.ics`) | M | Met de hand ingevoerd | 0.2 |
 | **Teammanagement** | Teamleiders | Rijders, beschikbaarheid en rol per event | M lokaal, L live | Zelfgekozen namen, met toestemming | 0.2 lokaal |
-| **Dashboard vierde monitor** | Rijders met een extra scherm | Alles in beeld zonder het racebeeld te bedekken | L | Live telemetrie, meer velden dan nu | 0.3 |
+| **Dashboard vierde monitor** | Rijders met een extra scherm | Alles in beeld zonder het racebeeld te bedekken | L | Live telemetrie | **Eerst**, in aanbouw |
 | **Sessielogboek** | Iedereen | Eigen rondetijden en verbruik per auto en circuit; vult de planners vanzelf | M | Live telemetrie van de eigen auto | 0.4 |
 | **Setup-vergelijking** | Rijders die setups testen | Verschillen naast elkaar, met notities | M | Setup-export van iRacing of setup-info uit de sessie, eerst te onderzoeken | 0.4 |
 | **Back-up van iRacing-instellingen** | Iedereen | Besturing en beeldinstellingen terugzetten na een update of nieuwe pc | S | Eigen bestanden in `Documenten\iRacing` | 0.4 |
@@ -69,14 +69,14 @@ Ja, als programma dat de Hub start. Niet als module:
 ### Techniek
 
 - **C# en WPF**, net als de overlay. Dat maakt hergebruik van code en later van de UI-stijl mogelijk.
-- **.NET 10** voor de Hub. De ondersteuning van .NET 8 is op 10 november 2026 gestopt; .NET 10 loopt tot november 2028 ([Microsoft](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/)). Een .NET 10-app kan de huidige `vibeRacingOverlays.Data` (`net8.0-windows`) gebruiken. Op deze pc staat nu alleen de .NET 8-SDK.
+- **.NET 10** voor de Hub. De ondersteuning van .NET 8 is op 10 november 2026 gestopt; .NET 10 loopt tot november 2028 ([Microsoft](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/)). Een .NET 10-app kan de huidige `vibeRacingOverlays.Data` (`net8.0-windows`) gebruiken. Op deze pc staat nu alleen de .NET 8-SDK, dus het dashboard is voorlopig voor .NET 8 gebouwd. Overstappen is één regel per project.
 - **Geen pluginsysteem.** Modules zijn gewone klassen achter één kleine interface. Plugins van derden zijn pas zinvol als iemand erom vraagt.
 
 ```
 src/
   vibeRacingHub.Core        gegevens en rekenwerk: events, stints, brandstof (zonder UI, met tests)
   vibeRacingHub.App         hoofdvenster, modules, programma's starten
-  vibeRacingHub.Dash        dashboard als eigen exe (vanaf 0.3)
+  vibeRacingHub.Dash        dashboard als eigen exe (gebouwd)
 external/
   vibeRacingOverlays        git-submodule op een vaste releasetag
 ```
@@ -102,7 +102,8 @@ Drie punten uit de huidige code:
 
 - `SourceMode.Auto` start een **nagemaakte race** als iRacing niet draait. De Hub moet `SourceMode.IRacing` gebruiken, anders komen verzonnen ronden in het logboek.
 - `FuelTracker` meet per proces. Start je het dashboard halverwege, dan heeft het een ander gemiddelde dan de overlay. Toon daarom over hoeveel ronden is gemeten.
-- Toerental, versnelling, gas, rem en banden zitten nog niet in `TelemetryState`. Dezelfde velden zijn nodig voor nieuwe overlaywidgets. Voeg ze één keer toe, in `Data`.
+- Toerental, versnelling, gas, rem, banden, vlaggen en pitgegevens zitten sinds 22 december in `Data`, maar nog in geen release (de laatste is v1.5.0). De submodule staat daarom op commit `9a3ba18` van `main`. Zet hem op de eerstvolgende releasetag.
+- Het schakeltoerental van de auto ontbreekt nog in `Data`. Het dashboard gebruikt nu het hoogste toerental dat het zelf heeft gezien.
 
 De telemetrie draait alleen als een onderdeel die nodig heeft. Een open Hub met alleen de planner leest niets.
 
@@ -175,11 +176,13 @@ Race, liggend
 ```
 
 - Onthoud de monitor als apparaat, niet als "scherm 4". Is hij weg, open dan niets over het racebeeld heen.
-- Hoe en wanneer: na de nieuwe layoutbasis van de overlay. Dan blijkt ook of het tekenwerk van widgets naar een gedeeld project kan. Nu zit dat in de overlay-app zelf.
+- Het tekenwerk van de overlay zit nog in de overlay-app zelf. Het dashboard tekent daarom zijn eigen, eenvoudige blokken. Later kan de nieuwe UI-stijl worden overgenomen.
+
+**Stand op 22 december 2026:** de drie pagina's werken met de demo, liggend en staand. Schermkeuze, een ontbrekend scherm en onleesbare instellingen zijn getest op een pc met twee schermen. In de demo gebruikt het dashboard ongeveer 5% van één processorkern op 2560 x 1440. Nog niet getest: met iRacing zelf, met vier schermen, en een scherm dat tijdens het rijden wegvalt.
 
 **FPS-impact:** nog niet gemeten; elk extra venster kost iets. Dus meten voordat het standaard aan staat:
 
-- Tekstblokken op 10 Hz, toerental en pedalen hooguit 30 Hz, alleen hertekenen bij verandering.
+- Tekstblokken op 10 Hz, toerental en pedalen op 20 Hz, alleen hertekenen bij verandering. Zo is het gebouwd.
 - Meet dezelfde replay of AI-race drie keer met en drie keer zonder dashboard. Noteer gemiddelde FPS en de 1% laagste.
 - Voorstel voor de grens: niet meer dan 1% verlies gemiddeld en geen zichtbare haperingen.
 - Test ook een vierde monitor met een andere verversingssnelheid dan de drie raceschermen.
@@ -263,24 +266,18 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 |---|---|---|
 | **0.1** | Hoofdvenster, programma's en startprofielen, brandstof vooraf, iRating-berekening | Je start je hele race-opstelling met één klik en controleert een brandstofberekening met een echte race |
 | **0.2** | Events, teamleden, stintplanner, checklist, delen als tekst en bestand | Een endurance is volledig in de Hub gepland en via chat gedeeld |
-| **0.3** | Dashboard op extra monitor | De FPS-meting blijft binnen de afgesproken grens |
+| **0.3**, naar voren gehaald | Dashboard op extra monitor | De FPS-meting blijft binnen de afgesproken grens |
 | **0.4** | Sessielogboek, daarna setup-vergelijking en back-up van instellingen | De planner vult je eigen verbruik in |
 | **1.0** | Installer, updates, definitieve UI-stijl | Een ander kan de Hub zonder hulp installeren |
 | **Daarna** | Server voor teams, browserdashboard, data-API | Alleen als er vraag is en de regels het toelaten |
 
-- 0.1 gebruikt uit `Data` alleen de iRating-formule. Zo wordt de submodule meteen getest met iets kleins. Live telemetrie komt vanaf 0.3.
-- 0.3 wacht op de nieuwe layoutbasis en extra telemetrievelden in de overlay.
-- 0.2 en 0.3 kunnen van plaats wisselen.
+- 0.1 gebruikt uit `Data` alleen de iRating-formule.
+- De volgorde is nu: dashboard, dan 0.1 en 0.2. Het dashboard start los, tot het hoofdvenster er is.
 
 ## 9. Open keuzes
 
-**Eerst beslissen**
-
-1. **Wat komt als eerste?** Voorstel: starter en planner (0.1, dan 0.2). Alternatief: het dashboard naar voren halen; dan moet eerst werk in de overlay klaar zijn.
-2. **Akkoord met de mengvorm?** Voorstel: ja, met C#, WPF en .NET 10.
-
-**Kan later**
-
+1. ~~Wat komt als eerste?~~ Gekozen, zie onder.
+2. **Akkoord met de mengvorm?** Voorstel: ja, met C#, WPF en .NET 10. Het dashboard is een eigen programma en past in elke vorm; dit moet vaststaan voordat het hoofdvenster wordt gebouwd.
 3. Taal van de Hub: Nederlands zoals liveries, Engels zoals de overlay, of beide.
 4. Welke programma's horen in je eerste startprofiel?
 5. Rijd je endurance met een vast team, en waar overleggen jullie? Dat bepaalt hoe delen moet werken.
@@ -288,4 +285,8 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 7. Blijft de Hub privé, wordt hij publiek, of komen alleen de releases publiek? Dit bepaalt of automatische updates kunnen.
 8. Wil je op termijn een server beheren, met de kosten en verantwoordelijkheid uit hoofdstuk 6?
 
-**Gemaakte keuzes:** nog geen.
+**Gemaakte keuzes**
+
+| Datum | Keuze |
+|---|---|
+| 22-12-2026 | Het dashboard komt als eerste, vóór de starter en de planner |

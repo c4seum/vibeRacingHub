@@ -2,11 +2,15 @@
 
 Overkoepelende Windows-app voor racetools die niet in vibeRacingOverlays horen. De gebruiker (c4seum) spreekt **Nederlands**: antwoord in het Nederlands.
 
-**Status: planfase.** Er is nog geen applicatiecode. Begin pas met bouwen als de gebruiker een keuze heeft gemaakt uit `docs/plan.md`, hoofdstuk 9. Leg gemaakte keuzes daar vast, met datum.
+**Status: het dashboard is in aanbouw** (gekozen op 22-12-2026). Begin pas aan een ander onderdeel als de gebruiker dat kiest uit `docs/plan.md`, hoofdstuk 9. Leg gemaakte keuzes daar vast, met datum.
 
-## Voorstel (nog niet gekozen)
-- Mengvorm: lichte planners als modules in één WPF-app; dashboard, overlay en liveries als eigen processen.
-- `vibeRacingOverlays.Data` als git-submodule op een vaste releasetag.
+## Opbouw
+- `src/vibeRacingHub.Dash`: het dashboard, een eigen WPF-programma (`vibeRacingDash.exe`). `Blocks.cs` = de blokken, `Pages.cs` = welke pagina en de indeling, `Screens.cs` = schermkeuze, `Theme.cs` = alle kleuren.
+- Een blok leest zijn waarden in `Read` en tekent alleen opnieuw als die veranderen. Houd dat zo: rond waarden af op wat je ziet.
+- `external/vibeRacingOverlays`: submodule. Staat nu op een commit van `main`, omdat de telemetrie die het dashboard nodig heeft nog in geen release zit. Zet hem op de eerstvolgende releasetag.
+- `tests/vibeRacingHub.Tests`: gewoon programma zonder pakketten. Draai na elke wijziging `dotnet run -c Release --project tests/vibeRacingHub.Tests`, en bekijk `vibeRacingDash.exe --snapshot MAP`.
+- Code en commentaar in het Engels, teksten op het scherm in het Nederlands.
+- Test een echt venster met `--data MAP`, dan blijven de instellingen van de gebruiker onaangeraakt.
 
 ## Vaste grenzen
 - **De overlay werkt altijd zonder Hub.** De overlay kent de Hub niet. De Hub leest of schrijft nooit `settings.json` van de overlay.
