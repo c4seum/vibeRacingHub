@@ -143,28 +143,30 @@ namespace vibeRacingHub
 
         static void Plate(DrawingContext dc) { dc.DrawRoundedRectangle(Down((Rgb(0x2B3038), 0), (Rgb(0x16191E), 1)), null, new Rect(8, 8, 240, 240), 54, 54); }
 
-        /// <summary>A wheel hub: three parts around one centre.</summary>
-        static void Hub(DrawingContext dc)
+        // The logo: the V of vibeRacingOverlays over an open frame, the H of Hub. The left side, the right side, the V.
+        static readonly string[] Logo =
         {
-            Plate(dc);
-            var centre = new Point(128, 128);
-            const double R = 72, Gap = 17;
-            Point At(double degrees) { double a = degrees * Math.PI / 180; return new Point(centre.X + R * Math.Cos(a), centre.Y + R * Math.Sin(a)); }
-            foreach (var (from, colour) in new[] { (-90.0, Blue), (30.0, Red), (150.0, Yellow) })
-            {
-                var g = new StreamGeometry();
-                using (var c = g.Open())
-                {
-                    c.BeginFigure(At(from + Gap), false, false);
-                    c.ArcTo(At(from + 120 - Gap), new Size(R, R), 0, false, SweepDirection.Clockwise, true, true);
-                }
-                dc.DrawGeometry(null, new Pen(new SolidColorBrush(colour), 30) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, g);
-            }
-            dc.DrawEllipse(Brushes.White, null, centre, 25, 25);
+            "M72 20H56A36 36 0 0 0 20 56V59.32L72 89.17ZM20 144.68V200A36 36 0 0 0 56 236H72V174.54Z",
+            "M184 20H200A36 36 0 0 1 236 56V59.32L184 89.17ZM236 144.68V200A36 36 0 0 1 200 236H184V174.54Z",
+            "M20 72L128 134L236 72V132L128 194L20 132Z",
+        };
+        /// <summary>The same with bolder shapes and wider gaps, for icons up to 32 pixels.</summary>
+        static readonly string[] SmallLogo =
+        {
+            "M64 8H40A32 32 0 0 0 8 40V46.02L64 76.82ZM8 141.98V216A32 32 0 0 0 40 248H64V172.78Z",
+            "M192 8H216A32 32 0 0 1 248 40V46.02L192 76.82ZM248 141.98V216A32 32 0 0 1 216 248H192V172.78Z",
+            "M8 62L128 128L248 62V126L128 192L8 126Z",
+        };
+
+        static void Hub(DrawingContext dc, int size)
+        {
+            var shapes = size <= 32 ? SmallLogo : Logo;
+            var colours = new[] { Blue, Red, Yellow };
+            for (int i = 0; i < shapes.Length; i++) dc.DrawGeometry(new SolidColorBrush(colours[i]), null, Geometry.Parse("F1 " + shapes[i]));
         }
 
         /// <summary>Tiles on a screen, for vibeRacingDashboard.</summary>
-        static void Tiles(DrawingContext dc)
+        static void Tiles(DrawingContext dc, int size)
         {
             Plate(dc);
             foreach (var (x, y, w, h, colour) in new[] { (52, 52, 88, 88, Blue), (154, 52, 50, 88, Yellow), (52, 154, 50, 50, Colors.White), (116, 154, 88, 50, Red) })
@@ -191,10 +193,10 @@ namespace vibeRacingHub
 
         static void Save(BitmapSource b, string file) { File.WriteAllBytes(file, Png(b)); }
 
-        static void Icon(string file, Action<DrawingContext> draw)
+        static void Icon(string file, Action<DrawingContext, int> draw)
         {
             int[] sizes = { 16, 20, 24, 32, 40, 48, 64, 128, 256 };
-            var pictures = sizes.Select(s => Png(Draw(s, s, dc => { dc.PushTransform(new ScaleTransform(s / 256.0, s / 256.0)); draw(dc); dc.Pop(); }))).ToArray();
+            var pictures = sizes.Select(s => Png(Draw(s, s, dc => { dc.PushTransform(new ScaleTransform(s / 256.0, s / 256.0)); draw(dc, s); dc.Pop(); }))).ToArray();
             using var w = new BinaryWriter(File.Create(file));
             w.Write((short)0); w.Write((short)1); w.Write((short)sizes.Length);
             int at = 6 + 16 * sizes.Length;
