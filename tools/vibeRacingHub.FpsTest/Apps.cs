@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
-using vibeRacingDashboard;
+using vibeRacingDashboards;
 
 namespace vibeRacingHub.FpsTest
 {
@@ -87,7 +87,7 @@ namespace vibeRacingHub.FpsTest
 
         public DashApp(string folder, ScreenInfo screen, bool demo = false)
         {
-            exe = Path.Combine(AppContext.BaseDirectory, "vibeRacingDashboard.exe");
+            exe = Path.Combine(AppContext.BaseDirectory, "vibeRacingDashboards.exe");
             if (!File.Exists(exe)) throw new StopException("Het dashboard ontbreekt: " + exe);
             data = folder;
             this.demo = demo;

@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\vibeRacingHub\vibeRacingHub.csproj" />
-    <ProjectReference Include="$(DashboardSource)vibeRacingDashboard\vibeRacingDashboard.csproj" />
+    <ProjectReference Include="$(DashboardsSource)vibeRacingDashboards\vibeRacingDashboards.csproj" />
     <ProjectReference Include="..\..\tools\vibeRacingHub.FpsTest\vibeRacingHub.FpsTest.csproj" />
     <ProjectReference Include="..\..\tools\vibeRacingHub.WidgetTest\vibeRacingHub.WidgetTest.csproj" />
   </ItemGroup>

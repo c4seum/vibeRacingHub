@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using vibeRacingOverlays.App.Core;
 using vibeRacingOverlays.App.UI;
 
 namespace vibeRacingHub
@@ -32,10 +33,14 @@ namespace vibeRacingHub
 
         const double TabHeight = 48, TitleBar = 40;
 
-        public HubWindow(Hub hub)
+        readonly bool dev;
+
+        /// <param name="dev">Another look than this build has (tests), null = its own.</param>
+        public HubWindow(Hub hub, bool? dev = null)
         {
             this.hub = hub;
-            Title = "vibeRacingHub";
+            this.dev = dev ?? BuildInfo.IsDev;
+            Title = this.dev ? Program.AppName : Program.AppName + " " + Program.Version;
             Icon = new BitmapImage(new Uri("pack://application:,,,/vibeRacingHub;component/Pictures/hub.ico"));
             Width = 1480; Height = 980;
             MinWidth = 640; MinHeight = 480;
@@ -50,7 +55,9 @@ namespace vibeRacingHub
             var line = new DockPanel { Height = TabHeight };
             var logo = new Image { Source = Picture("pack://application:,,,/vibeRacingHub;component/Pictures/hub.ico", 24), Width = 24, Height = 24, Margin = new Thickness(18, 0, 10, 0) };
             line.Children.Add(logo);
-            line.Children.Add(new TextBlock { Text = "vibeRacingHub", FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            var name = new TextBlock { Text = this.dev ? "vibeRacingHub DEV" : "vibeRacingHub", FontSize = 16, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+            if (this.dev) name.Foreground = Brushes.Orange;   // like the DEV build of the overlays
+            line.Children.Add(name);
             var pill = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(11, 4, 12, 5), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 16, 0) };
             pill.SetResourceReference(Border.BackgroundProperty, "Field");
             var state = new StackPanel { Orientation = Orientation.Horizontal };
@@ -179,7 +186,7 @@ namespace vibeRacingHub
 
         // ---------------------------------------------------------------- the home page
 
-        /// <summary>What is not there yet, but has its place.</summary>
+        /// <summary>What is not there yet, but has its place. Only in a DEV build: a release shows what works.</summary>
         static readonly (string Icon, string Name, string About)[] Planned =
         {
             ("\uE716", "Team", "Drivers, availability and stints for endurance races."),
@@ -195,9 +202,12 @@ namespace vibeRacingHub
             page.Children.Add(new TextBlock { Text = "Modules", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 24, 0, 10) });
             var grid = new UniformGrid { Margin = new Thickness(-8, 0, -8, 0), VerticalAlignment = VerticalAlignment.Top };
             foreach (var m in hub.Modules) grid.Children.Add(Tile(m));
-            var later = new StackPanel();
-            foreach (var p in Planned) later.Children.Add(Later(p.Icon, p.Name, p.About));
-            grid.Children.Add(later);
+            if (dev)
+            {
+                var later = new StackPanel();
+                foreach (var p in Planned) later.Children.Add(Later(p.Icon, p.Name, p.About));
+                grid.Children.Add(later);
+            }
             grid.SizeChanged += (s, e) => grid.Columns = Math.Clamp((int)(grid.ActualWidth / TileWidth), 1, grid.Children.Count);
             page.Children.Add(grid);
             return new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
@@ -254,6 +264,16 @@ namespace vibeRacingHub
             return b;
         }
 
+        /// <summary>"Beta", behind a name.</summary>
+        static Border Stage(string text)
+        {
+            var t = new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold };
+            t.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
+            var b = new Border { Child = t, CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), Padding = new Thickness(6, 0, 6, 1), Margin = new Thickness(8, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            b.SetResourceReference(Border.BorderBrushProperty, "Accent");
+            return b;
+        }
+
         static Border Card(UIElement child)
         {
             var c = new Border { Child = child, Margin = new Thickness(8), CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(1), VerticalAlignment = VerticalAlignment.Top };
@@ -291,7 +311,10 @@ namespace vibeRacingHub
             DockPanel.SetDock(chip, Dock.Right);
             head.Children.Add(chip);
             var name = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            name.Children.Add(new TextBlock { Text = m.Name, FontSize = 17, FontWeight = FontWeights.SemiBold });
+            var title = new StackPanel { Orientation = Orientation.Horizontal };
+            title.Children.Add(new TextBlock { Text = m.Name, FontSize = 17, FontWeight = FontWeights.SemiBold });
+            if (m.Stage != null) title.Children.Add(Stage(m.Stage));
+            name.Children.Add(title);
             var version = Muted(m.Version, default);
             version.FontSize = 12;
             name.Children.Add(version);

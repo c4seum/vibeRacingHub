@@ -11,7 +11,8 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>vibeRacingHub</AssemblyName>
     <RootNamespace>vibeRacingHub</RootNamespace>
-    <Version>0.2.0</Version>
+    <!-- a property of its own: the overlays and dashboards in it keep their own version -->
+    <Version Condition="'$(HubVersion)' != ''">$(HubVersion)</Version>
     <Product>vibeRacingHub</Product>
     <ApplicationIcon>Pictures\hub.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
@@ -24,7 +25,7 @@
 
   <ItemGroup>
     <ProjectReference Include="$(OverlaysSource)vibeRacingOverlays.App\vibeRacingOverlays.App.csproj" />
-    <ProjectReference Include="$(DashboardSource)vibeRacingDashboard\vibeRacingDashboard.csproj" />
+    <ProjectReference Include="$(DashboardsSource)vibeRacingDashboards\vibeRacingDashboards.csproj" />
     <InternalsVisibleTo Include="vibeRacingHub.Tests" />
   </ItemGroup>
 

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using vibeRacingDashboard;
+using vibeRacingDashboards;
 
 namespace vibeRacingHub.FpsTest
 {
@@ -49,7 +49,7 @@ Opties:
             FrameTimes frames = null;
             try
             {
-                if (Process.GetProcessesByName("vibeRacingDashboard").Length > 0) throw new StopException("Sluit eerst je eigen dashboard: de meting start er zelf een.");
+                if (Process.GetProcessesByName("vibeRacingDashboards").Length > 0) throw new StopException("Sluit eerst je eigen dashboard: de meting start er zelf een.");
                 var overlay = OverlayApp.Find();
                 using var sim = new IRacingSim();
                 Say("De overlay wordt een paar keer afgesloten en weer gestart. Stoppen kan met Ctrl+C; daarna staat alles weer aan.");

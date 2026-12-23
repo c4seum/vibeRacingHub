@@ -129,17 +129,25 @@ namespace vibeRacingHub.Tests
         /// <summary>The home page: a tile and buttons per part, with its picture, and it follows what is on.</summary>
         static void Window(Hub hub, Action<string, bool, bool> yes)
         {
-            var window = new HubWindow(hub);
-            var content = (FrameworkElement)window.Content;
-            List<string> Texts()
+            List<string> TextsOf(HubWindow w)
             {
+                var content = (FrameworkElement)w.Content;
                 content.Measure(new Size(1480, 900)); content.Arrange(new Rect(0, 0, 1480, 900)); content.UpdateLayout();
                 return All(content).OfType<System.Windows.Controls.TextBlock>().Select(x => x.Text).ToList();
             }
+            var window = new HubWindow(hub, true);
+            List<string> Texts() { return TextsOf(window); }
             var on = Texts();
             yes("startpagina wacht op iRacing", true, on.Contains("Waiting for iRacing") || on.Contains("iRacing is running") || on.Contains("iRacing connected"));
             yes("elk onderdeel een tegel en een tabblad", true, hub.Modules.All(m => on.Count(x => x == m.Name) == 2 && on.Contains(m.About)));
             yes("plek voor wat nog komt", true, on.Contains("Team") && on.Contains("Planned"));
+            yes("DEV is te herkennen", true, on.Contains("vibeRacingHub DEV") && window.Title.Contains("DEV") == BuildInfo.IsDev);
+            yes("beide onderdelen zijn beta", true, on.Count(x => x == "Beta") == 2);
+            var others = new HubWindow(hub, false);
+            var release = TextsOf(others);
+            yes("release: geen Team en Liveries", false, release.Contains("Team") || release.Contains("Liveries") || release.Contains("Planned"));
+            yes("release: wel de tegels, met Beta", true, hub.Modules.All(m => release.Contains(m.About)) && release.Count(x => x == "Beta") == 2 && release.Contains("vibeRacingHub"));
+            others.Content = null;
             yes("knoppen op de tegels", true, on.Count(x => x == "Open") == 2 && on.Count(x => x == "Turn off") == 2);
             foreach (var m in hub.Modules) { m.Stop(); }
             var off = Texts();

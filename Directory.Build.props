@@ -1,8 +1,20 @@
 <Project>
-  <!-- One copy of the overlays for everything in the Hub: the dashboard has a submodule of its own for when it is built alone,
-       but two copies of the engine in one program would read iRacing twice. -->
+  <!--
+    One copy of the overlays for everything in the Hub: the dashboards have a submodule of their own for when they are built
+    alone, but two copies of the engine in one program would read iRacing twice.
+
+    A DEV build (every build without -p:ReleaseBuild=true) uses the working copies next to this repository, so the DEV Hub
+    always runs the DEV overlays and dashboards. A release, or a checkout without those folders, uses the submodules.
+  -->
+  <PropertyGroup Condition="'$(ReleaseBuild)' != 'true'">
+    <OverlaysDev>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\vibeRacingOverlays\app\src\'))</OverlaysDev>
+    <DashboardsDev>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\vibeRacingDashboards\src\'))</DashboardsDev>
+    <OverlaysSource Condition="Exists('$(OverlaysDev)')">$(OverlaysDev)</OverlaysSource>
+    <!-- only together with the overlays: by itself it would bring a second copy of them -->
+    <DashboardsSource Condition="Exists('$(OverlaysDev)') and Exists('$(DashboardsDev)')">$(DashboardsDev)</DashboardsSource>
+  </PropertyGroup>
   <PropertyGroup>
-    <OverlaysSource>$(MSBuildThisFileDirectory)external\vibeRacingOverlays\src\</OverlaysSource>
-    <DashboardSource>$(MSBuildThisFileDirectory)external\vibeRacingDashboard\src\</DashboardSource>
+    <OverlaysSource Condition="'$(OverlaysSource)' == ''">$(MSBuildThisFileDirectory)external\vibeRacingOverlays\src\</OverlaysSource>
+    <DashboardsSource Condition="'$(DashboardsSource)' == ''">$(MSBuildThisFileDirectory)external\vibeRacingDashboards\src\</DashboardsSource>
   </PropertyGroup>
 </Project>

@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Threading;
-using vibeRacingDashboard;
+using vibeRacingDashboards;
 using vibeRacingHub.FpsTest;
 using vibeRacingOverlays.App.Core;
 using vibeRacingOverlays.App.Overlay;

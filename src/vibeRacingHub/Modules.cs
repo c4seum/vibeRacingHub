@@ -1,5 +1,5 @@
 using System.Windows;
-using vibeRacingDashboard;
+using vibeRacingDashboards;
 using vibeRacingOverlays.App;
 using vibeRacingOverlays.App.Core;
 using vibeRacingOverlays.Data.Engine;
@@ -64,6 +64,8 @@ namespace vibeRacingHub
         public abstract string Id { get; }
         public abstract string Name { get; }
         public abstract string About { get; }
+        /// <summary>Behind its name: how far it is. Null = nothing to say.</summary>
+        public virtual string Stage { get { return null; } }
         /// <summary>A character of the icon font of Windows.</summary>
         public abstract string Icon { get; }
         /// <summary>For on its tile, 16 by 9; null = none.</summary>
@@ -151,10 +153,11 @@ namespace vibeRacingHub
 
         public override string Id { get { return "overlays"; } }
         public override string Name { get { return "Overlays"; } }
+        public override string Stage { get { return "Beta"; } }
         public override string About { get { return "Widgets on top of iRacing: standings, relative, fuel, track map and more."; } }
         public override string Icon { get { return "\uE81E"; } }
         public override string Picture { get { return "pack://application:,,,/vibeRacingHub;component/Pictures/overlays.png"; } }
-        public override string Version { get { return BuildInfo.IsDev ? "DEV build" : "Version " + typeof(OverlayModule).Assembly.GetName().Version.ToString(3); } }
+        public override string Version { get { return BuildInfo.IsDev ? "DEV build" : "Version " + BuildInfo.Version; } }
         public override string Now
         {
             get
@@ -189,7 +192,7 @@ namespace vibeRacingHub
         protected override bool AskOtherToStop() { return OverlayModule.AskToStop(); }
     }
 
-    /// <summary>The dashboards of vibeRacingDashboard, with the list to open them.</summary>
+    /// <summary>The dashboards of vibeRacingDashboards, with the list to open them.</summary>
     sealed class DashboardTab : Module
     {
         readonly string folder;
@@ -200,10 +203,11 @@ namespace vibeRacingHub
 
         public override string Id { get { return "dashboards"; } }
         public override string Name { get { return "Dashboards"; } }
+        public override string Stage { get { return "Beta"; } }
         public override string About { get { return "Race data on a second screen, or on a small one behind the wheel."; } }
         public override string Icon { get { return "\uE7F4"; } }
-        public override string Picture { get { return "pack://application:,,,/vibeRacingDashboard;component/Previews/overview.png"; } }
-        public override string Version { get { return "Version " + typeof(DashboardModule).Assembly.GetName().Version.ToString(3); } }
+        public override string Picture { get { return "pack://application:,,,/vibeRacingDashboards;component/Previews/overview.png"; } }
+        public override string Version { get { return BuildInfo.IsDev ? "DEV build" : "Version " + DashboardModule.Version; } }
         public override string Now { get { return module.OpenCount == 0 ? "None open" : module.OpenCount + " open"; } }
         public DashboardModule Dashboards { get { return module; } }
 

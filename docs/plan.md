@@ -9,7 +9,7 @@ Opgesteld op 22 december 2026, bijgewerkt op 23 december: de Hub leest iRacing u
 - **Los te gebruiken:** elk onderdeel is ook een eigen programma, met dezelfde code en dezelfde instellingen. Het kent de Hub niet.
 - **OpenAEC Installer:** het idee van de tegels nemen we over, de code niet ([hoofdstuk 4](#4-architectuur)).
 - **Meerdere dashboards**, elk op een eigen scherm.
-- **Volgorde:** eerst de Hub met tabbladen en de dashboards (gebouwd), dan installeren en bijwerken, dan team en planning.
+- **Volgorde:** eerst de Hub met tabbladen en de dashboards (gebouwd), dan installeren (gebouwd) en bijwerken, dan team en planning.
 - **Team en planning:** eerst lokaal, met bestanden en tekst om te delen. Live delen vraagt een server en komt pas als het lokaal bevalt.
 - **iRacing-login valt voorlopig af:** iRacing geeft op dit moment geen nieuwe client-ID's uit voor de data-API.
 
@@ -81,7 +81,7 @@ Gekozen door de gebruiker op 23 december 2026. Dit vervangt het eerdere voorstel
                    ├──────────┬──────────┤
                    │ Overlays │Dashboards│  ← tabbladen, elk een module
                    └──────────┴──────────┘
-Los:  vibeRacingOverlays.exe   vibeRacingDashboard.exe   (elk met eigen lezer)
+Los:  vibeRacingOverlays.exe   vibeRacingDashboards.exe   (elk met eigen lezer)
 ```
 
 | | Eerder voorstel: losse programma's | **Gekozen: modules in de Hub** |
@@ -142,8 +142,8 @@ Drie repository's, elk los te bouwen:
 | Repository | Wat | Zichtbaarheid |
 |---|---|---|
 | `vibeRacingOverlays` | Telemetrie en rekenwerk (`Data`), widgets en editor | Openbaar |
-| `vibeRacingDashboard` | Alle dashboards. Gebruikt `Data` uit de overlay | Privé |
-| `vibeRacingHub` | De Hub, de meetprogramma's en dit plan | Privé |
+| `vibeRacingDashboards` | Alle dashboards. Gebruikt `Data` uit de overlay | Openbaar |
+| `vibeRacingHub` | De Hub, de meetprogramma's en dit plan | Openbaar |
 
 De Hub bevat de andere twee als submodule in `external/`. `Directory.Build.props` zorgt dat het dashboard in de Hub dezelfde kopie van de overlay gebruikt als de widgets.
 
@@ -246,7 +246,7 @@ Daarom draaien de onderdelen in één proces en sturen we niets door tussen prog
 Punten uit de huidige code:
 
 - `SourceMode.Auto` start een **nagemaakte race** als iRacing niet draait. De Hub gebruikt daarom altijd `SourceMode.IRacing`, behalve in een demo.
-- De modulevorm van de overlay staat op de tak `feature/hub-module` en nog in geen release (de laatste is v1.5.0). Zet de submodule na het samenvoegen op de eerstvolgende releasetag.
+- De modulevorm van de overlay zit in release v2026.52.1. De submodules staan altijd op een release.
 - Het schakeltoerental van de auto ontbreekt nog in `Data`. Het dashboard gebruikt nu het hoogste toerental dat het zelf heeft gezien.
 
 ### Installatie en updates
@@ -257,8 +257,9 @@ Punten uit de huidige code:
 - **Controle van downloads:** GitHub geeft van elk bestand een controlegetal (SHA-256). Klopt dat niet, dan wordt het bestand verwijderd en niets gestart. Dit bewijst dat het bestand gelijk is aan dat op GitHub, niet wie het gemaakt heeft: de installer die ik controleerde (1.4.0) heeft geen digitale handtekening. Windows kan daarom een waarschuwing tonen.
 - **Overlays en dashboards zitten in de Hub** en komen met dezelfde installatie mee. Wie alleen de overlay wil, gebruikt de bestaande installer.
 - **Bijwerken gebeurt nooit vanzelf** en nooit tijdens een race. De Hub meldt het; de gebruiker klikt.
-- **De Hub zelf:** eerst een script voor een lokale testversie. Voor versie 1.0 [Velopack](https://docs.velopack.io/getting-started/csharp) proberen, dat installer en updates levert.
-- **Privé-repository's:** downloaden zonder inloggen kan alleen bij openbare releases. Zolang de Hub en liveries privé zijn, werken hun installatie en updates niet voor anderen. Bouw nooit een GitHub-sleutel in de app in.
+- **De Hub zelf** heeft een installer en een draagbare versie, gemaakt met dezelfde code als die van de overlay. Hij meldt nog geen nieuwe versies.
+- **Release en DEV:** anderen installeren de release, met alleen releases van de onderdelen. Op de eigen pc draait DEV, met de werkmappen van de onderdelen en eigen instellingen. Zie [ontwikkelen.md](ontwikkelen.md).
+- **Openbare repository's:** downloaden zonder inloggen kan alleen daar. Overlays, Dashboards en de Hub zijn openbaar; liveries is privé. Bouw nooit een GitHub-sleutel in de app in.
 
 ### Als er iets vastloopt
 
@@ -289,7 +290,7 @@ Instellingen en events volgen het vangnet van de overlay: dagelijkse back-ups, e
 
 ### Meerdere dashboards
 
-Eén module met meerdere vensters, in de repository `vibeRacingDashboard`. Elk venster is een dashboard dat zijn scherm onthoudt. Een lijst met kaarten opent en sluit ze en kiest het scherm.
+Eén module met meerdere vensters, in de repository `vibeRacingDashboards`. Elk venster is een dashboard dat zijn scherm onthoudt. Een lijst met kaarten opent en sluit ze en kiest het scherm.
 
 | Dashboard | Inhoud | Stand |
 |---|---|---|
@@ -431,7 +432,7 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 |---|---|---|---|
 | **1. Hub met tabbladen** (gebouwd) | Eén keer uitlezen, overlays en dashboards als tabblad, tegels met aan, uit en overnemen | Hub, overlay | Een race gereden met overlays en dashboards vanuit de Hub, en de losse programma's werken nog |
 | **2. Dashboards** (gebouwd) | Overview, Standings, Strategy, Track, Car, Driving | Dashboard | Getest met iRacing, en de FPS-meting blijft binnen de grens |
-| **3. Installeren en bijwerken** | Installer voor de Hub, startprofielen, andere programma's starten | Hub | Je start alles voor een race met één klik |
+| **3. Installeren en bijwerken** | Installer voor de Hub (gebouwd), melding van nieuwe versies, startprofielen, andere programma's starten | Hub | Je start alles voor een race met één klik |
 | **4. Team en planning** | Events, rijders, stintplanner, brandstof vooraf, iRating, checklist, delen als tekst en bestand | Hub | Een endurance is volledig in de Hub gepland en via chat gedeeld |
 | **5. Logboek en beheer** | Sessielogboek, setup-vergelijking, back-up van instellingen | Hub | De planner vult je eigen verbruik in |
 | **Versie 1.0** | Installer en updates van de Hub, definitieve UI-stijl | Hub | Een ander kan de Hub zonder hulp installeren |
@@ -447,7 +448,7 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 4. Welke programma's horen in je eerste startprofiel?
 5. Rijd je endurance met een vast team, en waar overleggen jullie? Dat bepaalt hoe delen moet werken.
 6. Schermen voor de dashboards: hoeveel, welke resolutie, liggend of staand.
-7. Blijft de Hub privé, wordt hij publiek, of komen alleen de releases publiek? Dit bepaalt of anderen hem kunnen installeren en bijwerken.
+7. ~~Blijft de Hub privé?~~ Openbaar, zie onder.
 8. Wil je op termijn een server beheren, met de kosten en verantwoordelijkheid uit hoofdstuk 6?
 
 **Gemaakte keuzes**
@@ -460,6 +461,10 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 | 23-12-2026 | Dashboards gebruiken dezelfde data als de overlays |
 | 23-12-2026 | Zo min mogelijk FPS-verlies is de belangrijkste eis en gaat boven al het andere |
 | 23-12-2026 | Alle onderdelen werken in de Hub als tabblad. De Hub haalt de gegevens binnen en laat overlays en dashboards die gebruiken. Onderdelen blijven ook los te gebruiken; de overlay mag daarvoor worden verbouwd |
-| 23-12-2026 | Het dashboard krijgt een eigen repository: `vibeRacingDashboard` |
+| 23-12-2026 | Het dashboard krijgt een eigen repository: `vibeRacingDashboards` |
 | 23-12-2026 | Dashboards zijn in het Engels, in gewone korte taal, met de stijlen van de widgets en veel meer informatie. De Hub volgt in het Engels, omdat de overlay dat ook is |
 | 23-12-2026 | De Hub krijgt de vormgeving van de editor van vibeRacingOverlays, met een startpagina met banner en tegels naar het idee van OpenAEC |
+| 23-12-2026 | Er zijn twee versies: een release die anderen installeren, en een DEV-versie als eigen testomgeving. In een release zitten alleen releases van de onderdelen, in DEV altijd DEV-versies |
+| 23-12-2026 | Versienummers zijn `v(jaar.week.versie)`, bijvoorbeeld v2026.52.1. Dat geldt voor alle onderdelen |
+| 23-12-2026 | De Hub en de dashboards worden openbaar. De dashboards heten voortaan `vibeRacingDashboards` |
+| 23-12-2026 | In de release zijn Team en Liveries nog niet te zien. Overlays en Dashboards krijgen de tag Beta |

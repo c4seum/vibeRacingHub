@@ -10,12 +10,17 @@ namespace vibeRacingHub
     /// </summary>
     static class Program
     {
+        /// <summary>vibeRacingHub, or with DEV behind it: a DEV build has DEV overlays and dashboards, and settings of its own.</summary>
+        public static string AppName { get { return BuildInfo.IsDev ? "vibeRacingHub DEV" : "vibeRacingHub"; } }
+        /// <summary>Like 2026.52.1.</summary>
+        public static string Version { get { return typeof(Program).Assembly.GetName().Version.ToString(3); } }
+
         [STAThread]
         static int Main(string[] args)
         {
             string Value(string option) { int i = Array.IndexOf(args, option); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
             string data = Value("--data") is string d ? Path.GetFullPath(d) : null;
-            string folder = data ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "vibeRacingHub");
+            string folder = data ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), BuildInfo.IsDev ? "vibeRacingHub-dev" : "vibeRacingHub");
             if (data != null) AppSettings.FolderOverride = Path.Combine(data, "overlays");
             Log.Open(folder);
 
@@ -23,6 +28,8 @@ namespace vibeRacingHub
             string id = @"Local\vibeRacingHub-" + folder.TrimEnd('\\').ToLowerInvariant().Replace('\\', '/');
             using var one = new Mutex(true, id, out bool first);
             using var show = new EventWaitHandle(false, EventResetMode.AutoReset, id + "-show");
+            // the installer and the script for the DEV build only know the process
+            using var exit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\vibeRacingHub-exit-" + Environment.ProcessId);
             if (!first) { show.Set(); return 0; }
 
             var app = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
@@ -40,10 +47,13 @@ namespace vibeRacingHub
             // the first window ever made counts as the main one, and that can be a widget: then the program outlives this window
             app.MainWindow = window;
             if (args.Contains("--minimized")) { window.WindowState = WindowState.Minimized; window.ShowActivated = false; }
-            app.SessionEnding += (s, e) => { window.Silent = true; window.Close(); };
+            void Leave() { window.Silent = true; window.Close(); }
+            app.SessionEnding += (s, e) => Leave();
             var wait = ThreadPool.RegisterWaitForSingleObject(show, (s, late) => app.Dispatcher.BeginInvoke((Action)window.BringUp), null, Timeout.Infinite, false);
+            var waitExit = ThreadPool.RegisterWaitForSingleObject(exit, (s, late) => app.Dispatcher.BeginInvoke((Action)Leave), null, Timeout.Infinite, true);
             app.Run(window);
             wait.Unregister(null);
+            waitExit.Unregister(null);
             GC.KeepAlive(one);
             return 0;
         }

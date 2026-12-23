@@ -6,13 +6,20 @@ Centraal Windows-programma voor racetools: leest iRacing één keer uit en draai
 
 ## Opbouw
 - `src/vibeRacingHub`: de Hub. `Modules.cs` = één gedeelde lezer (`SharedData`) en per onderdeel een klasse; dat is de enige plek die onderdelen kent. `Hub.cs` = welke aan staan. `HubWindow.cs` = tabbladen en de startpagina, met kleuren en stijlen van de editor van de overlay (`Bg`, `Card`, `PrimaryButton`, ...). `Pictures.cs` = maakt de plaatjes en iconen in `Pictures` (`--pictures MAP`).
-- `external/vibeRacingOverlays` en `external/vibeRacingDashboard`: submodules. De overlay staat op een commit van `feature/hub-module`; zet hem na het samenvoegen op de eerstvolgende releasetag. Dashboardwerk gebeurt in de eigen repository.
-- `Directory.Build.props`: iedereen gebruikt dezelfde kopie van de overlay. Nooit twee kopieën van `Data` in één programma.
+- `external/vibeRacingOverlays` en `external/vibeRacingDashboards`: submodules, altijd op een releasetag: die komen in de release van de Hub. Een DEV-build gebruikt in plaats daarvan de werkmappen `../vibeRacingOverlays/app` en `../vibeRacingDashboards`. Werk aan een onderdeel gebeurt in de eigen repository.
+- `Directory.Build.props`: kiest tussen werkmappen (DEV) en submodules (release), en geeft iedereen dezelfde kopie van de overlay. Nooit twee kopieën van `Data` in één programma.
 - `tests/vibeRacingHub.Tests`: gewoon programma zonder pakketten. Draai na elke wijziging `dotnet run -c Release --project tests/vibeRacingHub.Tests`.
 - `tools/vibeRacingHub.FpsTest`: FPS-meting met iRacing (uitleg in `README.md`). Sluit en start de overlay van de gebruiker, dus draai hem niet zelf terwijl iRacing open is. Test met `--overlay EXE` achter het testprogramma: die start een kopie met een eigen instellingenmap.
 - `tools/vibeRacingHub.WidgetTest` (`Widgettest.cmd`): FPS per widget tijdens het rijden. Opent zelf widgets op de linkermonitor en raakt de overlay van de gebruiker niet aan. Bouw of test niets zwaars terwijl hij meet.
 - Code en commentaar in het Engels. **Teksten op het scherm in het Engels: kort en gewoon, geen reclametaal en niet als een AI** (gebruiker, 23-12-2026). Uitvoer van tests en meetprogramma's is Nederlands.
 - Test een echt venster met `--data MAP`, dan blijven de instellingen van de gebruiker onaangeraakt.
+
+## Release en DEV (gebruiker, 23-12-2026)
+- Anderen installeren de **release**; de gebruiker rijdt met **DEV** (`publish-dev.ps1`). In de DEV-Hub draaien altijd DEV-onderdelen, in een release alleen releases. Dat geldt voor elk onderdeel. Uitleg en stappen: `docs/ontwikkelen.md`.
+- Versies zijn `vJAAR.WEEK.VERSIE` met de ISO-week, bijvoorbeeld v2026.52.1. Het volgende nummer: `..\vibeRacingOverlays\app\tools\next-version.ps1 -Root .`
+- **Team en Liveries staan alleen in DEV.** Overlays en Dashboards hebben de tag Beta tot de gebruiker anders kiest.
+- Zet elke zichtbare wijziging in `CHANGELOG.md` onder Unreleased (Engels): dat worden de releasenotities.
+- Start de DEV-Hub via het Terminal-paneel: programma's die Claude zelf start, zien een kopie van `%APPDATA%`.
 
 ## Vaste grenzen
 - **Onderdelen werken altijd zonder Hub** en kennen de Hub niet. Hun instellingen leest en schrijft alleen hun eigen code, ook als ze in de Hub draaien. Nooit twee programma's tegelijk op dezelfde instellingen.
@@ -23,7 +30,7 @@ Centraal Windows-programma voor racetools: leest iRacing één keer uit en draai
 - Neem ideeën over van andere apps, geen code, logo's, afbeeldingen of teksten.
 
 ## Repository
-- Privé. Publiek maken beslist alleen de gebruiker.
+- Openbaar sinds 23-12-2026 (gebruiker). Alles wat je commit is voor iedereen te lezen, ook dit bestand en het plan.
 - Commits als `c4seum <c4seum@users.noreply.github.com>`, nooit met een persoonlijk e-mailadres.
 - Geen persoonsgegevens, geheimen, teambestanden of beelden van andere apps committen. Gebruik verzonnen namen in voorbeelden ("Rijder A").
 - Eén commit per afgeronde wijziging. Push of tag alleen als de gebruiker daarom vraagt.

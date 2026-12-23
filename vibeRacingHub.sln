@@ -27,11 +27,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "vibeRacingHub.WidgetTest", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "vibeRacingOverlays.App", "external\vibeRacingOverlays\src\vibeRacingOverlays.App\vibeRacingOverlays.App.csproj", "{D4B83EFC-9AEF-488E-802C-2FC58960A820}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "vibeRacingDashboard", "vibeRacingDashboard", "{E64A984B-6F2C-4BC0-9601-C8CEF6196D8B}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "vibeRacingDashboards", "vibeRacingDashboards", "{E64A984B-6F2C-4BC0-9601-C8CEF6196D8B}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{7833F9DE-6796-43B7-AC6E-DD8416275E49}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "vibeRacingDashboard", "external\vibeRacingDashboard\src\vibeRacingDashboard\vibeRacingDashboard.csproj", "{D0DA8CA1-B3EC-4DBF-8084-BFE7C4F1C458}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "vibeRacingDashboards", "external\vibeRacingDashboards\src\vibeRacingDashboards\vibeRacingDashboards.csproj", "{D0DA8CA1-B3EC-4DBF-8084-BFE7C4F1C458}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

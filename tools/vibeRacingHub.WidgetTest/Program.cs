@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.IO;
 using System.Windows;
-using vibeRacingDashboard;
+using vibeRacingDashboards;
 using vibeRacingHub.FpsTest;
 
 namespace vibeRacingHub.WidgetTest

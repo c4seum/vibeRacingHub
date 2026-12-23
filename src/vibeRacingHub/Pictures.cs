@@ -32,7 +32,6 @@ namespace vibeRacingHub
                 Save(Draw(1280, 720, dc => { Scene(dc, 1280, 720, 660, 0.42); Widgets(dc, t.Latest); }), Path.Combine(folder, "overlays.png"));
             }
             Icon(Path.Combine(folder, "hub.ico"), Hub);
-            Icon(Path.Combine(folder, "dashboard.ico"), Tiles);
             return 0;
         }
 
@@ -141,8 +140,6 @@ namespace vibeRacingHub
 
         // ---------------------------------------------------------------- icons, on a square of 256
 
-        static void Plate(DrawingContext dc) { dc.DrawRoundedRectangle(Down((Rgb(0x2B3038), 0), (Rgb(0x16191E), 1)), null, new Rect(8, 8, 240, 240), 54, 54); }
-
         // The logo: the V of vibeRacingOverlays over an open frame, the H of Hub. The left side, the right side, the V.
         static readonly string[] Logo =
         {
@@ -163,14 +160,6 @@ namespace vibeRacingHub
             var shapes = size <= 32 ? SmallLogo : Logo;
             var colours = new[] { Blue, Red, Yellow };
             for (int i = 0; i < shapes.Length; i++) dc.DrawGeometry(new SolidColorBrush(colours[i]), null, Geometry.Parse("F1 " + shapes[i]));
-        }
-
-        /// <summary>Tiles on a screen, for vibeRacingDashboard.</summary>
-        static void Tiles(DrawingContext dc, int size)
-        {
-            Plate(dc);
-            foreach (var (x, y, w, h, colour) in new[] { (52, 52, 88, 88, Blue), (154, 52, 50, 88, Yellow), (52, 154, 50, 50, Colors.White), (116, 154, 88, 50, Red) })
-                dc.DrawRoundedRectangle(new SolidColorBrush(colour), null, new Rect(x, y, w, h), 14, 14);
         }
 
         static RenderTargetBitmap Draw(int w, int h, Action<DrawingContext> draw)
