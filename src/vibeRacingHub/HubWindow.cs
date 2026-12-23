@@ -30,6 +30,8 @@ namespace vibeRacingHub
         bool closed;
         /// <summary>The tab that is chosen; null = the home page.</summary>
         Module chosen;
+        /// <summary>A newer release of the Hub; null = none that we know of.</summary>
+        UpdateInfo update;
 
         const double TabHeight = 48, TitleBar = 40;
 
@@ -199,6 +201,7 @@ namespace vibeRacingHub
         {
             var page = new StackPanel { Margin = new Thickness(PagePad, 22, PagePad, 24), MaxWidth = 1560 };
             page.Children.Add(Banner());
+            if (update != null) page.Children.Add(Notice(update));
             page.Children.Add(new TextBlock { Text = "Modules", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(2, 24, 0, 10) });
             var grid = new UniformGrid { Margin = new Thickness(-8, 0, -8, 0), VerticalAlignment = VerticalAlignment.Top };
             foreach (var m in hub.Modules) grid.Children.Add(Tile(m));
@@ -224,6 +227,26 @@ namespace vibeRacingHub
             var banner = new Border { Height = 220, CornerRadius = new CornerRadius(12), Background = picture, Child = shade };
             RenderOptions.SetBitmapScalingMode(banner, BitmapScalingMode.HighQuality);
             return banner;
+        }
+
+        /// <summary>From now on the home page says that there is a newer release.</summary>
+        public void ShowUpdate(UpdateInfo info)
+        {
+            update = info;
+            if (chosen == null) Refresh();
+        }
+
+        static UIElement Notice(UpdateInfo info)
+        {
+            var line = new DockPanel { Margin = new Thickness(16, 9, 9, 9) };
+            var button = new Button { Content = "Download page", Height = 30, Padding = new Thickness(12, 0, 12, 0) };
+            button.Click += (s, e) => UpdateCheck.Open(info);
+            DockPanel.SetDock(button, Dock.Right);
+            line.Children.Add(button);
+            line.Children.Add(new TextBlock { Text = "Version " + info.Version + " of vibeRacingHub is available.", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) });
+            var card = Card(line);
+            card.Margin = new Thickness(0, 14, 0, 0);
+            return card;
         }
 
         static TextBlock Muted(string text, Thickness margin)

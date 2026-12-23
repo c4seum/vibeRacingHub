@@ -23,6 +23,8 @@ Bouwen vraagt de .NET 8-SDK en de submodules: `git submodule update --init`.
 
 De plaatjes en het icoon maakt het programma zelf: `vibeRacingHub.exe --pictures MAP`. Test een echt venster met `--data MAP`, dan blijven je instellingen onaangeraakt.
 
+**Melding van een nieuwe versie:** alleen een release kijkt op GitHub. Bekijk de melding in een DEV-versie met `--update-feed BESTAND`, met daarin `{ "tag_name": "v2099.1.1", "html_url": "https://github.com/c4seum/vibeRacingHub/releases" }`. De controle zelf (`UpdateCheck`, `UpdateWatch`) staat in de repository van de overlay.
+
 Testen:
 
 ```powershell

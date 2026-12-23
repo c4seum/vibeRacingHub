@@ -92,6 +92,7 @@ namespace vibeRacingHub.Tests
                     text("tegel van de overlay", "3 widgets in layout Get started", hub.Modules[0].Now);
                     text("tegel van de dashboards", "None open", hub.Modules[1].Now);
                     Window(hub, yes);
+                    Updates(hub, dir, text, yes);
                     yes("overlay gebruikt eigen map", true, OverlayModule.MeasuredFolder.StartsWith(dir) && hub.Data.Now.StoreFolder == OverlayModule.MeasuredFolder);
                     yes("overlay draait voor andere programma's", true, OverlayModule.Running);
                     OverlayModule second = null;
@@ -155,6 +156,51 @@ namespace vibeRacingHub.Tests
             foreach (var m in hub.Modules) m.Start();
             yes("weer aan", true, hub.Modules.All(m => m.State == ModuleState.On) && Texts().Count(x => x == "Turn off") == 2);
             window.Content = null;
+        }
+
+        /// <summary>A made-up release (never GitHub itself): the home page says so, not in a DEV build and not during a race.</summary>
+        static void Updates(Hub hub, string dir, Action<string, string, string> text, Action<string, bool, bool> yes)
+        {
+            const string Repository = "c4seum/vibeRacingHub", Page = "https://github.com/c4seum/vibeRacingHub/releases/tag/v2026.53.1";
+            string feed = Path.Combine(dir, "feed.json");
+            File.WriteAllText(feed, "{ \"tag_name\": \"v2026.53.1\", \"html_url\": \"" + Page + "\" }");
+            var window = new HubWindow(hub);
+            bool Told()
+            {
+                var content = (FrameworkElement)window.Content;
+                content.Measure(new Size(1480, 900)); content.Arrange(new Rect(0, 0, 1480, 900)); content.UpdateLayout();
+                var all = All(content).ToList();
+                return all.OfType<System.Windows.Controls.TextBlock>().Any(x => x.Text == "Version 2026.53.1 of vibeRacingHub is available.") && all.OfType<System.Windows.Controls.Button>().Any(x => x.Content as string == "Download page");
+            }
+            using (var normal = new UpdateWatch(Repository, "2026.52.1", () => false, window.ShowUpdate))
+                yes("DEV kijkt niet naar updates, een release wel", !BuildInfo.IsDev, normal.Active);
+            try
+            {
+                UpdateCheck.FeedOverride = feed;
+                bool race = true;
+                UpdateInfo got = null;
+                using var watch = new UpdateWatch(Repository, "2026.52.1", () => race, i => { got = i; window.ShowUpdate(i); });
+                void Look()
+                {
+                    bool done = false;
+                    Dispatcher.CurrentDispatcher.BeginInvoke((Action)(async () => { await watch.Look(); done = true; }));
+                    Wait(() => done);
+                }
+                Look();
+                yes("tijdens een race geen controle", true, got == null && !Told());
+                race = false;
+                Look();
+                text("link naar de downloadpagina", "2026.53.1 " + Page, got?.Version + " " + got?.Url);
+                yes("melding op de startpagina", true, Told());
+
+                got = null;
+                using var same = new UpdateWatch(Repository, "2026.53.1", () => false, i => got = i);
+                bool ready = false;
+                Dispatcher.CurrentDispatcher.BeginInvoke((Action)(async () => { await same.Look(); ready = true; }));
+                Wait(() => ready);
+                yes("zelfde versie: geen melding", true, ready && got == null);
+            }
+            finally { UpdateCheck.FeedOverride = null; window.Content = null; }
         }
 
         static IEnumerable<DependencyObject> All(DependencyObject o)

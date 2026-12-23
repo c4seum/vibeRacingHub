@@ -257,7 +257,7 @@ Punten uit de huidige code:
 - **Controle van downloads:** GitHub geeft van elk bestand een controlegetal (SHA-256). Klopt dat niet, dan wordt het bestand verwijderd en niets gestart. Dit bewijst dat het bestand gelijk is aan dat op GitHub, niet wie het gemaakt heeft: de installer die ik controleerde (1.4.0) heeft geen digitale handtekening. Windows kan daarom een waarschuwing tonen.
 - **Overlays en dashboards zitten in de Hub** en komen met dezelfde installatie mee. Wie alleen de overlay wil, gebruikt de bestaande installer.
 - **Bijwerken gebeurt nooit vanzelf** en nooit tijdens een race. De Hub meldt het; de gebruiker klikt.
-- **De Hub zelf** heeft een installer en een draagbare versie, gemaakt met dezelfde code als die van de overlay. Hij meldt nog geen nieuwe versies.
+- **De Hub zelf** heeft een installer en een draagbare versie, gemaakt met dezelfde code als die van de overlay. Hij meldt een nieuwe versie op de startpagina, met een link naar de downloadpagina. De losse dashboards doen hetzelfde in hun lijst.
 - **Release en DEV:** anderen installeren de release, met alleen releases van de onderdelen. Op de eigen pc draait DEV, met de werkmappen van de onderdelen en eigen instellingen. Zie [ontwikkelen.md](ontwikkelen.md).
 - **Openbare repository's:** downloaden zonder inloggen kan alleen daar. Overlays, Dashboards en de Hub zijn openbaar; liveries is privé. Bouw nooit een GitHub-sleutel in de app in.
 
@@ -432,7 +432,7 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 |---|---|---|---|
 | **1. Hub met tabbladen** (gebouwd) | Eén keer uitlezen, overlays en dashboards als tabblad, tegels met aan, uit en overnemen | Hub, overlay | Een race gereden met overlays en dashboards vanuit de Hub, en de losse programma's werken nog |
 | **2. Dashboards** (gebouwd) | Overview, Standings, Strategy, Track, Car, Driving | Dashboard | Getest met iRacing, en de FPS-meting blijft binnen de grens |
-| **3. Installeren en bijwerken** | Installer voor de Hub (gebouwd), melding van nieuwe versies, startprofielen, andere programma's starten | Hub | Je start alles voor een race met één klik |
+| **3. Installeren en bijwerken** | Installer voor de Hub (gebouwd), melding van nieuwe versies (gebouwd), startprofielen, andere programma's starten | Hub | Je start alles voor een race met één klik |
 | **4. Team en planning** | Events, rijders, stintplanner, brandstof vooraf, iRating, checklist, delen als tekst en bestand | Hub | Een endurance is volledig in de Hub gepland en via chat gedeeld |
 | **5. Logboek en beheer** | Sessielogboek, setup-vergelijking, back-up van instellingen | Hub | De planner vult je eigen verbruik in |
 | **Versie 1.0** | Installer en updates van de Hub, definitieve UI-stijl | Hub | Een ander kan de Hub zonder hulp installeren |

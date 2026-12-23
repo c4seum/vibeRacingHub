@@ -21,7 +21,7 @@ Download `vibeRacingHub-Setup-<version>.exe` from the [latest release](https://g
 - Windows 10 or 11, 64-bit. Nothing else to install.
 - Run iRacing windowed or borderless, so the overlays can be drawn on top of it.
 - The app isn't code-signed, so Windows may show "Windows protected your PC". Click *More info* and then *Run anyway*.
-- The Hub does not look for updates yet. New versions are on the [releases page](https://github.com/c4seum/vibeRacingHub/releases).
+- **New versions:** the home page tells you when there is one, with a button to the download page. The Hub looks when it starts and twice a day, never during a race. Nothing is downloaded or installed by itself.
 
 ## Good to know
 

@@ -6,7 +6,8 @@ namespace vibeRacingHub
 {
     /// <summary>
     /// Options: --data FOLDER (all settings, also those of the overlays and dashboards, somewhere else: for tests),
-    /// --minimized (start in the taskbar), --pictures FOLDER (makes the pictures and icons again, and stops).
+    /// --minimized (start in the taskbar), --pictures FOLDER (makes the pictures and icons again, and stops),
+    /// --update-feed FILE-OR-URL (a made-up release, to see the notice about a new version; also in a DEV build).
     /// </summary>
     static class Program
     {
@@ -14,6 +15,8 @@ namespace vibeRacingHub
         public static string AppName { get { return BuildInfo.IsDev ? "vibeRacingHub DEV" : "vibeRacingHub"; } }
         /// <summary>Like 2026.52.1.</summary>
         public static string Version { get { return typeof(Program).Assembly.GetName().Version.ToString(3); } }
+
+        const string Repository = "c4seum/vibeRacingHub";
 
         [STAThread]
         static int Main(string[] args)
@@ -51,6 +54,8 @@ namespace vibeRacingHub
             app.SessionEnding += (s, e) => Leave();
             var wait = ThreadPool.RegisterWaitForSingleObject(show, (s, late) => app.Dispatcher.BeginInvoke((Action)window.BringUp), null, Timeout.Infinite, false);
             var waitExit = ThreadPool.RegisterWaitForSingleObject(exit, (s, late) => app.Dispatcher.BeginInvoke((Action)Leave), null, Timeout.Infinite, true);
+            UpdateCheck.FeedOverride = Value("--update-feed");
+            using var updates = new UpdateWatch(Repository, Version, () => UpdateWatch.Racing(hub.Data.Now), window.ShowUpdate);
             app.Run(window);
             wait.Unregister(null);
             waitExit.Unregister(null);
