@@ -4,8 +4,13 @@ All notable changes to vibeRacingHub, newest first. Versions are `year.week.vers
 
 ## [Unreleased]
 
+## [2026.52.2] - 2026-12-23
+
 ### Added
 - The home page tells you when there is a new version, with a button to the download page. The Hub looks when it starts and twice a day, never during a race. Nothing is downloaded or installed by itself.
+
+### Changed
+- With vibeRacingOverlays and vibeRacingDashboards 2026.52.2. They work as before.
 
 ## [2026.52.1] - 2026-12-23
 
