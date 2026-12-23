@@ -188,9 +188,18 @@ Gemeten op 23-12-2026 met `Widgettest.cmd`, in een online training op Paul Ricar
 "Niet meetbaar" betekent: het verschil valt binnen de meetfout van ongeveer 1,6%. Het is dus geen bewijs dat zo'n widget niets kost.
 
 - **Niet los gemeten:** Faster class, Pit assist, Track rejoin, Radar en Flags. Die hadden op dat moment niets te tonen.
-- **Alles samen zit boven de voorgestelde grens van 1%.** Samen kosten de widgets ook meer dan de losse metingen bij elkaar opgeteld. De oorzaak is niet onderzocht; het aantal vensters is een mogelijkheid.
+- **Alles samen zat ver boven de voorgestelde grens van 1%.** De oorzaak en de oplossing staan hieronder.
 - **Relative** is de enige widget met een meetbaar verlies. Bij vijftien losse metingen kan één uitschieter toeval zijn, maar Relative vraagt ook het meest van processor en videokaart.
 - De dashboards en de Hub zijn nog niet tijdens het rijden gemeten.
+
+**Oorzaak en oplossing (23-12-2026).** Het aantal vensters is het niet: alle widgets stilstaand op het scherm vragen vrijwel niets van de videokaart. Het hertekenen wel. Bij elke verandering tekende de videokaart de hele widget opnieuw, terwijl iRacing juist op de videokaart wacht. Nu tekent de processor de widgets. Om en om gemeten tijdens het rijden, negen keer elk, met alle widgets aan:
+
+| Wie tekent | FPS-verlies | Processor (één kern = 100%) | Videokaart |
+|---|---|---|---|
+| Videokaart (was) | 4,9% (± 0,8) | 13,5% | ongeveer 1,8% |
+| Processor (nu) | **1,1%** (± 0,8) | 15,0% | 0% |
+
+De widgets zien er hetzelfde uit: hooguit 0,12% van de beeldpunten wijkt merkbaar af. Dit geldt voor deze pc, waar de videokaart de FPS bepaalt. De dashboards tekenen nog met de videokaart.
 
 ### Zelfde data als de overlays
 
