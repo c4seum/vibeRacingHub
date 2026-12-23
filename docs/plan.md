@@ -203,14 +203,23 @@ Gemeten op 23-12-2026 met `Widgettest.cmd`, in een online training op Paul Ricar
 
 De widgets zien er hetzelfde uit: hooguit 0,12% van de beeldpunten wijkt merkbaar af. Dit geldt voor deze pc, waar de videokaart de FPS bepaalt.
 
-**Dashboards (23-12-2026).** Raceoverzicht, het zwaarste dashboard, volledig scherm op het linkerscherm en bovenop iRacing. Negen keer elk, tijdens het rijden, 104,4 FPS zonder dashboard:
+**Dashboards (23-12-2026).** De nieuwe dashboards, elk volledig scherm op het linkerscherm en bovenop iRacing. Negen keer elk, tijdens het rijden in een online training op Paul Ricard met 8 auto's. Zonder dashboard: 104,2 FPS.
 
-| Wie tekent | FPS-verlies | Processor (één kern = 100%) | Videokaart |
-|---|---|---|---|
-| Videokaart (zo blijft het) | niet meetbaar (-1,2% ± 0,9) | 5,2% | ongeveer 0,2% |
-| Processor | niet meetbaar (-0,7% ± 0,9) | 7,6% | 0% |
+| Dashboard | FPS-verlies (± 0,5) | Processor (één kern = 100%) |
+|---|---|---|
+| Car | -0,4% | 12,8% |
+| Driving | -0,6% | 7,9% |
+| Track | -0,8% | 6,5% |
+| Overview | -0,7% | 5,2% |
+| Strategy | -1,1% | 1,5% |
+| Standings | -1,2% | 0,8% |
+| Overview, getekend door de videokaart | -0,4% | 4,4%, en 0,3% van de videokaart |
 
-Een dashboard is een gewoon, ondoorzichtig venster. Daarvan hoeft alleen het deel dat verandert opnieuw getekend te worden. Tekenen op de processor levert hier niets op, dus dat blijft zoals het is. De kleine winst kan toeval zijn; mogelijk scheelt het dat Windows het stuk iRacing eronder niet hoeft te tonen. Op een apart scherm waar iRacing niet op staat, is het niet gemeten.
+- **Geen verlies gemeten.** Min betekent: iets méér FPS dan zonder dashboard, gemiddeld 0,8% (± 0,2). Leeg tegen leeg gaf 0,0% (± 0,15), dus dit is geen toeval. Waarschijnlijk hoeft Windows het stuk iRacing achter het dashboard niet te tonen. Dat is niet los getest.
+- **Die winst verbergt wat het tekenen kost.** De dashboards die het meest tekenen, winnen het minst. Het verschil tussen Car en Standings is 0,8%. Op een scherm waar iRacing niet op staat, valt de winst mogelijk weg; verwacht dan hooguit ongeveer 1% verlies. Dat is niet gemeten.
+- **Processor of videokaart** maakt voor de FPS geen aantoonbaar verschil. De processor blijft, zoals bij de widgets.
+- **Niet gemeten:** een vol veld (Standings tekent dan veel meer), meer dashboards tegelijk en haperingen.
+- De vorige, eenvoudigere dashboards gaven hetzelfde beeld: -0,7% (± 0,9).
 
 **Let op:** een dashboard ligt nooit bovenop. Vult iRacing alle schermen, dan verdwijnt het dashboard erachter zodra iRacing voor staat. In de meting is het daarom bovenop gezet.
 
@@ -335,10 +344,10 @@ Race, liggend
 
 - Onthoud de monitor als apparaat, niet als "scherm 4". Is hij weg, open dan niets over het racebeeld heen.
 
-**FPS-impact:** nog niet gemeten; elk extra venster kost iets. Dus meten voordat het standaard aan staat:
+**FPS-impact:** [geen meetbaar verlies](#gemeten-tijdens-het-rijden) met één dashboard tegelijk. Regels bij uitbreiden:
 
 - Pedalen en toerental op 20 Hz, tekst op 10 Hz, grote tabellen op 2 Hz, en alleen hertekenen bij verandering. Zo is het gebouwd.
-- **De processor tekent, niet de videokaart** (23-12-2026), net als bij de widgets. De dashboards van nu tonen veel meer dan die van de meting hierboven en kostten 0,5 tot 1,3% van de videokaart. Getekend door de processor is dat 0%, voor 3 tot 17% van één processorkern (nagemaakte race, 2560x1440). Tijdens het rijden is dit nog niet opnieuw gemeten.
+- **De processor tekent, niet de videokaart** (23-12-2026), net als bij de widgets. De dashboards van nu tonen veel meer dan die van de meting hierboven en kostten 0,5 tot 1,3% van de videokaart. Getekend door de processor is dat 0%, voor 3 tot 17% van één processorkern (nagemaakte race, 2560x1440). Tijdens het rijden [kostte het geen meetbare FPS](#gemeten-tijdens-het-rijden).
 - Meet met `tools/vibeRacingHub.FpsTest` (uitleg in de [README](../README.md#fps-meten-overlay-en-dashboard)): stilstaand in de pitbox van een AI-sessie, niet in een replay. In een replay verbergen de meeste widgets zich.
 - Voorstel voor de grens: niet meer dan 1% verlies gemiddeld en geen zichtbare haperingen.
 - Test ook een dashboardscherm met een andere verversingssnelheid dan de drie raceschermen.
@@ -421,7 +430,7 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 | Stap | Inhoud | Waar | Klaar als |
 |---|---|---|---|
 | **1. Hub met tabbladen** (gebouwd) | Eén keer uitlezen, overlays en dashboards als tabblad, tegels met aan, uit en overnemen | Hub, overlay | Een race gereden met overlays en dashboards vanuit de Hub, en de losse programma's werken nog |
-| **2. Dashboards** (gebouwd) | Raceoverzicht, Stand, Strategie, Baan en verkeer, Auto, Rijden | Dashboard | Getest met iRacing, en de FPS-meting blijft binnen de grens |
+| **2. Dashboards** (gebouwd) | Overview, Standings, Strategy, Track, Car, Driving | Dashboard | Getest met iRacing, en de FPS-meting blijft binnen de grens |
 | **3. Installeren en bijwerken** | Installer voor de Hub, startprofielen, andere programma's starten | Hub | Je start alles voor een race met één klik |
 | **4. Team en planning** | Events, rijders, stintplanner, brandstof vooraf, iRating, checklist, delen als tekst en bestand | Hub | Een endurance is volledig in de Hub gepland en via chat gedeeld |
 | **5. Logboek en beheer** | Sessielogboek, setup-vergelijking, back-up van instellingen | Hub | De planner vult je eigen verbruik in |
