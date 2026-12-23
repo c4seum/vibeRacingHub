@@ -190,7 +190,7 @@ Gemeten op 23-12-2026 met `Widgettest.cmd`, in een online training op Paul Ricar
 - **Niet los gemeten:** Faster class, Pit assist, Track rejoin, Radar en Flags. Die hadden op dat moment niets te tonen.
 - **Alles samen zat ver boven de voorgestelde grens van 1%.** De oorzaak en de oplossing staan hieronder.
 - **Relative** is de enige widget met een meetbaar verlies. Bij vijftien losse metingen kan één uitschieter toeval zijn, maar Relative vraagt ook het meest van processor en videokaart.
-- De dashboards en de Hub zijn nog niet tijdens het rijden gemeten.
+- De dashboards zijn daarna apart gemeten, zie onderaan. Overlays en dashboards samen in de Hub nog niet.
 
 **Oorzaak en oplossing (23-12-2026).** Het aantal vensters is het niet: alle widgets stilstaand op het scherm vragen vrijwel niets van de videokaart. Het hertekenen wel. Bij elke verandering tekende de videokaart de hele widget opnieuw, terwijl iRacing juist op de videokaart wacht. Nu tekent de processor de widgets. Om en om gemeten tijdens het rijden, negen keer elk, met alle widgets aan:
 
@@ -199,7 +199,18 @@ Gemeten op 23-12-2026 met `Widgettest.cmd`, in een online training op Paul Ricar
 | Videokaart (was) | 4,9% (± 0,8) | 13,5% | ongeveer 1,8% |
 | Processor (nu) | **1,1%** (± 0,8) | 15,0% | 0% |
 
-De widgets zien er hetzelfde uit: hooguit 0,12% van de beeldpunten wijkt merkbaar af. Dit geldt voor deze pc, waar de videokaart de FPS bepaalt. De dashboards tekenen nog met de videokaart.
+De widgets zien er hetzelfde uit: hooguit 0,12% van de beeldpunten wijkt merkbaar af. Dit geldt voor deze pc, waar de videokaart de FPS bepaalt.
+
+**Dashboards (23-12-2026).** Raceoverzicht, het zwaarste dashboard, volledig scherm op het linkerscherm en bovenop iRacing. Negen keer elk, tijdens het rijden, 104,4 FPS zonder dashboard:
+
+| Wie tekent | FPS-verlies | Processor (één kern = 100%) | Videokaart |
+|---|---|---|---|
+| Videokaart (zo blijft het) | niet meetbaar (-1,2% ± 0,9) | 5,2% | ongeveer 0,2% |
+| Processor | niet meetbaar (-0,7% ± 0,9) | 7,6% | 0% |
+
+Een dashboard is een gewoon, ondoorzichtig venster. Daarvan hoeft alleen het deel dat verandert opnieuw getekend te worden. Tekenen op de processor levert hier niets op, dus dat blijft zoals het is. De kleine winst kan toeval zijn; mogelijk scheelt het dat Windows het stuk iRacing eronder niet hoeft te tonen. Op een apart scherm waar iRacing niet op staat, is het niet gemeten.
+
+**Let op:** een dashboard ligt nooit bovenop. Vult iRacing alle schermen, dan verdwijnt het dashboard erachter zodra iRacing voor staat. In de meting is het daarom bovenop gezet.
 
 ### Zelfde data als de overlays
 
