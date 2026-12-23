@@ -6,7 +6,7 @@ namespace vibeRacingHub
 {
     /// <summary>
     /// Options: --data FOLDER (all settings, also those of the overlays and dashboards, somewhere else: for tests),
-    /// --minimized (start in the taskbar).
+    /// --minimized (start in the taskbar), --pictures FOLDER (makes the pictures and icons again, and stops).
     /// </summary>
     static class Program
     {
@@ -29,9 +29,10 @@ namespace vibeRacingHub
             // index 0 is the theme: the overlays swap that one when the user chooses another
             foreach (string part in new[] { "Themes/Dark.xaml", "UI/Styles.xaml" })
                 app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(BuildInfo.Resources + part) });
+            if (Value("--pictures") is string pictures) return Pictures.Make(pictures);
             // a mistake in one part must not take the widgets down in the middle of a race
-            app.DispatcherUnhandledException += (s, e) => { Log.Write("Fout: " + e.Exception); e.Handled = true; };
-            AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Write("Gestopt door een fout: " + e.ExceptionObject);
+            app.DispatcherUnhandledException += (s, e) => { Log.Write("Error: " + e.Exception); e.Handled = true; };
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Log.Write("Stopped by an error: " + e.ExceptionObject);
 
             using var hub = new Hub(folder, data != null ? Path.Combine(data, "dashboards") : null);
             hub.Start();

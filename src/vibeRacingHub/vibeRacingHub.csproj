@@ -11,10 +11,16 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>vibeRacingHub</AssemblyName>
     <RootNamespace>vibeRacingHub</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>vibeRacingHub</Product>
+    <ApplicationIcon>Pictures\hub.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
+
+  <!-- the program makes these itself, see Pictures.cs -->
+  <ItemGroup>
+    <Resource Include="Pictures\hub.ico;Pictures\*.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="$(OverlaysSource)vibeRacingOverlays.App\vibeRacingOverlays.App.csproj" />

@@ -9,9 +9,11 @@ Het centrale programma voor racetools rond iRacing. De Hub leest iRacing één k
 
 ## De Hub
 
+![De startpagina van de Hub](docs/hub.png)
+
 | Tabblad | Wat je er doet |
 |---|---|
-| **Overzicht** | Onderdelen aan- en uitzetten |
+| **Home** | Onderdelen aan- en uitzetten, en zien wat iRacing doet |
 | **Overlays** | De widgets van [vibeRacingOverlays](https://github.com/c4seum/vibeRacingOverlays) indelen en instellen |
 | **Dashboards** | De dashboards van [vibeRacingDashboard](https://github.com/c4seum/vibeRacingDashboard) openen en een scherm geven |
 
@@ -25,9 +27,11 @@ git submodule update --init
 dotnet run -c Release --project src/vibeRacingHub
 ```
 
-- **Elk onderdeel werkt ook los**, als eigen programma met dezelfde instellingen. Draait het al los, dan toont de tegel "Overnemen in de Hub".
+- **Elk onderdeel werkt ook los**, als eigen programma met dezelfde instellingen. Draait het al los, dan toont de tegel "Move to the Hub".
 - **Welke widgets je ziet:** een gewone build gebruikt dezelfde instellingen als de DEV-versie van de overlay (`%APPDATA%\vibeRacingOverlays-dev`). Met `-p:ReleaseBuild=true` gebruikt de Hub de widgets van je geïnstalleerde versie. Draait er nog een overlay van voor deze verbouwing, sluit die dan eerst zelf: de Hub kan dat bij oudere versies niet.
 - **Tijdens het rijden** kun je de Hub minimaliseren. Sluit je hem, dan sluiten de widgets en dashboards ook.
+
+De plaatjes en iconen maakt het programma zelf: `vibeRacingHub.exe --pictures MAP`.
 
 Testen: `dotnet run -c Release --project tests/vibeRacingHub.Tests`.
 

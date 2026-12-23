@@ -64,6 +64,13 @@ namespace vibeRacingHub
         public abstract string Id { get; }
         public abstract string Name { get; }
         public abstract string About { get; }
+        /// <summary>A character of the icon font of Windows.</summary>
+        public abstract string Icon { get; }
+        /// <summary>For on its tile, 16 by 9; null = none.</summary>
+        public virtual string Picture { get { return null; } }
+        public abstract string Version { get; }
+        /// <summary>What it is doing now, in a few words; only asked while it is on.</summary>
+        public virtual string Now { get { return ""; } }
         public ModuleState State { get; private set; }
         /// <summary>What went wrong, or something the user has to know.</summary>
         public string Note { get; protected set; }
@@ -97,8 +104,8 @@ namespace vibeRacingHub
             catch (Exception ex)
             {
                 // one part that can't start doesn't stop the others
-                Log.Write(Name + " start niet: " + ex);
-                Note = "Start niet: " + ex.Message;
+                Log.Write(Name + " did not start: " + ex);
+                Note = "Did not start: " + ex.Message;
                 State = ModuleState.Failed;
                 try { Close(); } catch (Exception again) { Log.Write(Name + ": " + again); }
             }
@@ -114,8 +121,9 @@ namespace vibeRacingHub
             Note = null;
             changed?.Invoke();
             page = null;
-            try { Close(); } catch (Exception ex) { Log.Write(Name + " stopt niet goed: " + ex); }
+            try { Close(); } catch (Exception ex) { Log.Write(Name + " did not stop cleanly: " + ex); }
             data.Release();
+            changed?.Invoke();   // and now iRacing may not be read any more
         }
 
         /// <summary>From its own program to the Hub: ask that to stop, wait until it has saved everything, and start here.</summary>
@@ -124,13 +132,13 @@ namespace vibeRacingHub
             if (State != ModuleState.Elsewhere) return;
             if (RunsElsewhere && !AskOtherToStop())
             {
-                Note = "Deze versie van " + Name + " kan niet van buiten worden gesloten. Sluit het programma zelf en probeer het opnieuw.";
+                Note = "This version of " + Name + " can't be closed from here. Close it yourself and try again.";
                 changed?.Invoke();
                 return;
             }
             for (int i = 0; i < 100 && RunsElsewhere; i++) await Task.Delay(100);
             Start();
-            if (State == ModuleState.Elsewhere) { Note = Name + " sluit niet af. Kijk of er een melding open staat."; changed?.Invoke(); }
+            if (State == ModuleState.Elsewhere) { Note = Name + " does not close. It may be showing a message."; changed?.Invoke(); }
         }
     }
 
@@ -143,7 +151,18 @@ namespace vibeRacingHub
 
         public override string Id { get { return "overlays"; } }
         public override string Name { get { return "Overlays"; } }
-        public override string About { get { return "Widgets over het beeld van iRacing, met hun indeling en instellingen."; } }
+        public override string About { get { return "Widgets on top of iRacing: standings, relative, fuel, track map and more."; } }
+        public override string Icon { get { return "\uE81E"; } }
+        public override string Picture { get { return "pack://application:,,,/vibeRacingHub;component/Pictures/overlays.png"; } }
+        public override string Version { get { return BuildInfo.IsDev ? "DEV build" : "Version " + typeof(OverlayModule).Assembly.GetName().Version.ToString(3); } }
+        public override string Now
+        {
+            get
+            {
+                int on = module.Settings.Widgets.Count(w => w.Enabled);
+                return on + (on == 1 ? " widget" : " widgets") + " in layout " + module.Settings.ActiveLayout.Name;
+            }
+        }
         public Editor Editor { get { return editor; } }
 
         protected override bool Open(TelemetryService telemetry)
@@ -151,7 +170,7 @@ namespace vibeRacingHub
             module = OverlayModule.Open(telemetry, OnShow, OnStop);
             if (module == null) return false;
             telemetry.LivePositions = module.Settings.LivePositions;
-            if (AppSettings.LoadProblem != null) Note = "De instellingen waren niet leesbaar. Er staat een kopie in " + AppSettings.BackupFolder + ".";
+            if (AppSettings.LoadProblem != null) Note = "The settings could not be read. A copy is kept in " + AppSettings.BackupFolder + ".";
             module.Start();
             return true;
         }
@@ -181,7 +200,11 @@ namespace vibeRacingHub
 
         public override string Id { get { return "dashboards"; } }
         public override string Name { get { return "Dashboards"; } }
-        public override string About { get { return "Raceoverzicht, stand, strategie en meer, elk op een eigen scherm."; } }
+        public override string About { get { return "Race data on a second screen, or on a small one behind the wheel."; } }
+        public override string Icon { get { return "\uE7F4"; } }
+        public override string Picture { get { return "pack://application:,,,/vibeRacingDashboard;component/Previews/overview.png"; } }
+        public override string Version { get { return "Version " + typeof(DashboardModule).Assembly.GetName().Version.ToString(3); } }
+        public override string Now { get { return module.OpenCount == 0 ? "None open" : module.OpenCount + " open"; } }
         public DashboardModule Dashboards { get { return module; } }
 
         protected override bool Open(TelemetryService telemetry)

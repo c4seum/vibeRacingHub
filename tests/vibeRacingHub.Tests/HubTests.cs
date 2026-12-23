@@ -19,6 +19,8 @@ namespace vibeRacingHub.Tests
             public override string Id { get { return "fake"; } }
             public override string Name { get { return "Fake"; } }
             public override string About { get { return ""; } }
+            public override string Icon { get { return ""; } }
+            public override string Version { get { return ""; } }
             protected override bool Open(TelemetryService t) { if (Breaks) throw new InvalidOperationException("kapot"); if (Elsewhere) return false; Got = t; return true; }
             protected override FrameworkElement MakePage() { return new FrameworkElement(); }
             protected override void Close() { Closed++; }
@@ -87,6 +89,9 @@ namespace vibeRacingHub.Tests
                         page.Measure(new Size(1480, 860)); page.Arrange(new Rect(0, 0, 1480, 860)); page.UpdateLayout();
                         yes(m.Name + " heeft een tabblad", true, page.ActualWidth == 1480 && page.ActualHeight == 860);
                     }
+                    text("tegel van de overlay", "3 widgets in layout Get started", hub.Modules[0].Now);
+                    text("tegel van de dashboards", "None open", hub.Modules[1].Now);
+                    Window(hub, yes);
                     yes("overlay gebruikt eigen map", true, OverlayModule.MeasuredFolder.StartsWith(dir) && hub.Data.Now.StoreFolder == OverlayModule.MeasuredFolder);
                     yes("overlay draait voor andere programma's", true, OverlayModule.Running);
                     OverlayModule second = null;
@@ -118,6 +123,39 @@ namespace vibeRacingHub.Tests
             {
                 AppSettings.FolderOverride = null;
                 if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            }
+        }
+
+        /// <summary>The home page: a tile and buttons per part, with its picture, and it follows what is on.</summary>
+        static void Window(Hub hub, Action<string, bool, bool> yes)
+        {
+            var window = new HubWindow(hub);
+            var content = (FrameworkElement)window.Content;
+            List<string> Texts()
+            {
+                content.Measure(new Size(1480, 900)); content.Arrange(new Rect(0, 0, 1480, 900)); content.UpdateLayout();
+                return All(content).OfType<System.Windows.Controls.TextBlock>().Select(x => x.Text).ToList();
+            }
+            var on = Texts();
+            yes("startpagina wacht op iRacing", true, on.Contains("Waiting for iRacing") || on.Contains("iRacing is running") || on.Contains("iRacing connected"));
+            yes("elk onderdeel een tegel en een tabblad", true, hub.Modules.All(m => on.Count(x => x == m.Name) == 2 && on.Contains(m.About)));
+            yes("plek voor wat nog komt", true, on.Contains("Team") && on.Contains("Planned"));
+            yes("knoppen op de tegels", true, on.Count(x => x == "Open") == 2 && on.Count(x => x == "Turn off") == 2);
+            foreach (var m in hub.Modules) { m.Stop(); }
+            var off = Texts();
+            yes("alles uit: dat staat er, en geen tabbladen", true, off.Contains("Everything is off") && off.Count(x => x == "Turn on") == 2 && hub.Modules.All(m => off.Count(x => x == m.Name) == 1));
+            foreach (var m in hub.Modules) m.Start();
+            yes("weer aan", true, hub.Modules.All(m => m.State == ModuleState.On) && Texts().Count(x => x == "Turn off") == 2);
+            window.Content = null;
+        }
+
+        static IEnumerable<DependencyObject> All(DependencyObject o)
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(o); i++)
+            {
+                var c = System.Windows.Media.VisualTreeHelper.GetChild(o, i);
+                yield return c;
+                foreach (var x in All(c)) yield return x;
             }
         }
 

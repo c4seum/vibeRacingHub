@@ -17,7 +17,9 @@ Opgesteld op 22 december 2026, bijgewerkt op 23 december: de Hub leest iRacing u
 
 ![Schets van het hoofdscherm](schets-hoofdscherm.svg)
 
-De schets is van vóór de tabbladen en toont vooral de tegels. De Hub heeft nu bovenin tabbladen, met de tegels op het eerste. Kleuren en vormen zijn neutraal. De Hub kan later de nieuwe UI-stijl van vibeRacingOverlays overnemen.
+De schets is van vóór de bouw. Zo ziet de Hub er nu uit, in de stijl van de editor van vibeRacingOverlays:
+
+![De startpagina van de Hub](hub.png)
 
 - **Bovenin** staat het startprofiel, met één knop voor alles wat bij die race hoort.
 - **Filters** op status (actief, updates) en soort.
@@ -282,15 +284,16 @@ Eén module met meerdere vensters, in de repository `vibeRacingDashboard`. Elk v
 
 | Dashboard | Inhoud | Stand |
 |---|---|---|
-| **Rijden** | Versnelling, toeren, pedalen, delta, voor en achter, brandstof. Wisselt zelf tussen race, kwalificatie en pit | Gebouwd |
-| **Raceoverzicht** | Stand, duel, brandstof, kaart, sectoren, pedalen, banden en instellingen op één groot scherm | Gebouwd |
-| **Stand** | Alle klassen: positie, gewonnen plaatsen, verschil, interval, laatste en beste ronde, stops, stint | Gebouwd |
-| **Strategie** | Brandstof, verbruik per ronde tegen het doel, waar je na een stop terugkomt, tijden, banden | Gebouwd |
-| **Baan en verkeer** | Circuitkaart, vlaggen, sneller verkeer, wie er om je heen rijdt | Gebouwd |
-| **Auto** | Pedaalgrafiek, banden, auto-instellingen, sectoren, weer | Gebouwd |
+| **Overview** | Stand per klasse, relative, kaart, brandstof, de auto voor en achter je, weer, banden, sectoren en pedalen | Gebouwd |
+| **Standings** | Alle klassen met licentie, iRating, tijden, banden en stops; tempo, pitstops en snelste ronden van je klasse | Gebouwd |
+| **Strategy** | Brandstof, verbruik per ronde tegen het doel, waar je na een stop terugkomt, tempo van je klasse, eigen ronden, weer en banden | Gebouwd |
+| **Track** | Grote kaart, relative, radar, vlaggen, verkeer en bochtsnelheden | Gebouwd |
+| **Car** | Versnelling, pedalen, delta, sectoren, bochten, banden, instellingen en rondetijden | Gebouwd |
+| **Driving** | Versnelling, toeren, relative, delta, brandstof en verkeer. Wisselt zelf tussen race, kwalificatie en pit | Gebouwd |
 
 - "Gebouwd" betekent: werkt met de nagemaakte race. Wat er in de praktijk van iRacing komt, verschilt per auto en sessie en moet met iRacing worden getest.
-- Zelf een dashboard samenstellen uit blokken kan daarna. De blokken zijn daar al op gebouwd.
+- Elke tegel is een widget van vibeRacingOverlays, in de stijl Klasse of Focus. Een verbetering aan een widget komt zo ook op de dashboards. Wat de overlay niet heeft, is van dezelfde bouwstenen gemaakt.
+- Zelf een dashboard samenstellen uit tegels kan daarna. De indeling is daar al op gebouwd.
 - Geen namen: startnummer, positie en klasse ([hoofdstuk 7](#7-voorwaarden-van-iracing)).
 
 **Wat we van Track Thirty Two ONE leerden.** Bekeken op 23 december 2026, met toestemming van de gebruiker, op het eigen scherm en via de [website](https://www.trackthirtytwo.com/one). Het is een gesloten plug-in voor SimHub. De plug-in leest de sim één keer uit en voedt daarmee al hun dashboards: hetzelfde principe als onze Hub.
@@ -299,8 +302,8 @@ Eén module met meerdere vensters, in de repository `vibeRacingDashboard`. Elk v
 |---|---|
 | Eén bron voor alle schermen | De Hub |
 | Een dashboard per taak in plaats van één vol scherm | Zes dashboards |
-| Een groot overzicht voor naast je, een klein dashboard voor bij het stuur | Raceoverzicht en Rijden |
-| Zeggen dat er nog gemeten wordt in plaats van een half getal tonen | In elk blok |
+| Een groot overzicht voor naast je, een klein dashboard voor bij het stuur | Overview en Driving |
+| Zeggen dat er nog gemeten wordt in plaats van een half getal tonen | In elke tegel |
 
 Hun [licentie](https://www.trackthirtytwo.com/eula) verbiedt hergebruik van formules, scripts, indelingen en beelden. We nemen alleen algemene ideeën over. Indeling, berekeningen, teksten en vormgeving zijn van onszelf. Hun bestanden zijn niet geopend.
 
@@ -331,11 +334,11 @@ Race, liggend
 ```
 
 - Onthoud de monitor als apparaat, niet als "scherm 4". Is hij weg, open dan niets over het racebeeld heen.
-- Het dashboard tekent zijn eigen, eenvoudige blokken. Later kan de nieuwe UI-stijl worden overgenomen.
 
 **FPS-impact:** nog niet gemeten; elk extra venster kost iets. Dus meten voordat het standaard aan staat:
 
 - Pedalen en toerental op 20 Hz, tekst op 10 Hz, grote tabellen op 2 Hz, en alleen hertekenen bij verandering. Zo is het gebouwd.
+- **De processor tekent, niet de videokaart** (23-12-2026), net als bij de widgets. De dashboards van nu tonen veel meer dan die van de meting hierboven en kostten 0,5 tot 1,3% van de videokaart. Getekend door de processor is dat 0%, voor 3 tot 17% van één processorkern (nagemaakte race, 2560x1440). Tijdens het rijden is dit nog niet opnieuw gemeten.
 - Meet met `tools/vibeRacingHub.FpsTest` (uitleg in de [README](../README.md#fps-meten-overlay-en-dashboard)): stilstaand in de pitbox van een AI-sessie, niet in een replay. In een replay verbergen de meeste widgets zich.
 - Voorstel voor de grens: niet meer dan 1% verlies gemiddeld en geen zichtbare haperingen.
 - Test ook een dashboardscherm met een andere verversingssnelheid dan de drie raceschermen.
@@ -431,7 +434,7 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 
 1. ~~Wat komt als eerste?~~ Gekozen, zie onder.
 2. ~~Losse programma's of modules?~~ Gekozen, zie onder.
-3. Taal van de Hub: Nederlands zoals liveries, Engels zoals de overlay, of beide.
+3. ~~Taal van de Hub?~~ Engels, zie onder.
 4. Welke programma's horen in je eerste startprofiel?
 5. Rijd je endurance met een vast team, en waar overleggen jullie? Dat bepaalt hoe delen moet werken.
 6. Schermen voor de dashboards: hoeveel, welke resolutie, liggend of staand.
@@ -449,3 +452,5 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 | 23-12-2026 | Zo min mogelijk FPS-verlies is de belangrijkste eis en gaat boven al het andere |
 | 23-12-2026 | Alle onderdelen werken in de Hub als tabblad. De Hub haalt de gegevens binnen en laat overlays en dashboards die gebruiken. Onderdelen blijven ook los te gebruiken; de overlay mag daarvoor worden verbouwd |
 | 23-12-2026 | Het dashboard krijgt een eigen repository: `vibeRacingDashboard` |
+| 23-12-2026 | Dashboards zijn in het Engels, in gewone korte taal, met de stijlen van de widgets en veel meer informatie. De Hub volgt in het Engels, omdat de overlay dat ook is |
+| 23-12-2026 | De Hub krijgt de vormgeving van de editor van vibeRacingOverlays, met een startpagina met banner en tegels naar het idee van OpenAEC |

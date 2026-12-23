@@ -15,7 +15,7 @@ namespace vibeRacingHub
         {
             if (!File.Exists(file)) return new HubSettings();
             try { return JsonSerializer.Deserialize<HubSettings>(File.ReadAllText(file), Options) ?? new HubSettings(); }
-            catch (Exception ex) { Log.Write("hub.json niet leesbaar, alles staat weer aan: " + ex); return new HubSettings(); }
+            catch (Exception ex) { Log.Write("hub.json could not be read, everything is on again: " + ex); return new HubSettings(); }
         }
 
         /// <summary>Via a second file, so a crash halfway never leaves half a file.</summary>
@@ -27,7 +27,7 @@ namespace vibeRacingHub
                 File.WriteAllText(file + ".tmp", JsonSerializer.Serialize(this, Options));
                 File.Move(file + ".tmp", file, true);
             }
-            catch (Exception ex) { Log.Write("hub.json niet opgeslagen: " + ex); }
+            catch (Exception ex) { Log.Write("hub.json not saved: " + ex); }
         }
     }
 
