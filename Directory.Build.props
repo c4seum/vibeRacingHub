@@ -1,0 +1,8 @@
+<Project>
+  <!-- One copy of the overlays for everything in the Hub: the dashboard has a submodule of its own for when it is built alone,
+       but two copies of the engine in one program would read iRacing twice. -->
+  <PropertyGroup>
+    <OverlaysSource>$(MSBuildThisFileDirectory)external\vibeRacingOverlays\src\</OverlaysSource>
+    <DashboardSource>$(MSBuildThisFileDirectory)external\vibeRacingDashboard\src\</DashboardSource>
+  </PropertyGroup>
+</Project>

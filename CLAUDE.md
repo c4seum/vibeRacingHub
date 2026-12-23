@@ -1,21 +1,22 @@
 # vibeRacingHub: notities voor Claude
 
-Overkoepelende Windows-app voor racetools die niet in vibeRacingOverlays horen. De gebruiker (c4seum) spreekt **Nederlands**: antwoord in het Nederlands.
+Centraal Windows-programma voor racetools: leest iRacing één keer uit en draait overlays en dashboards als tabblad. De gebruiker (c4seum) spreekt **Nederlands**: antwoord in het Nederlands.
 
-**Status: het dashboard is in aanbouw** (gekozen op 22-12-2026). Begin pas aan een ander onderdeel als de gebruiker dat kiest uit `docs/plan.md`, hoofdstuk 9. Leg gemaakte keuzes daar vast, met datum.
+**Status: Hub met tabbladen, overlays en dashboards** (gekozen op 23-12-2026). Begin pas aan een ander onderdeel als de gebruiker dat kiest uit `docs/plan.md`, hoofdstuk 9. Leg gemaakte keuzes daar vast, met datum.
 
 ## Opbouw
-- `src/vibeRacingHub.Dash`: het dashboard, een eigen WPF-programma (`vibeRacingDash.exe`). `Blocks.cs` = de blokken, `Pages.cs` = welke pagina en de indeling, `Screens.cs` = schermkeuze, `Theme.cs` = alle kleuren.
-- Een blok leest zijn waarden in `Read` en tekent alleen opnieuw als die veranderen. Houd dat zo: rond waarden af op wat je ziet.
-- `external/vibeRacingOverlays`: submodule. Staat nu op een commit van `main`, omdat de telemetrie die het dashboard nodig heeft nog in geen release zit. Zet hem op de eerstvolgende releasetag.
-- `tests/vibeRacingHub.Tests`: gewoon programma zonder pakketten. Draai na elke wijziging `dotnet run -c Release --project tests/vibeRacingHub.Tests`, en bekijk `vibeRacingDash.exe --snapshot MAP`.
+- `src/vibeRacingHub`: de Hub. `Modules.cs` = één gedeelde lezer (`SharedData`) en per onderdeel een klasse; dat is de enige plek die onderdelen kent. `Hub.cs` = welke aan staan. `HubWindow.cs` = tabbladen en tegels, met de kleuren van de overlay.
+- `external/vibeRacingOverlays` en `external/vibeRacingDashboard`: submodules. De overlay staat op een commit van `feature/hub-module`; zet hem na het samenvoegen op de eerstvolgende releasetag. Dashboardwerk gebeurt in de eigen repository.
+- `Directory.Build.props`: iedereen gebruikt dezelfde kopie van de overlay. Nooit twee kopieën van `Data` in één programma.
+- `tests/vibeRacingHub.Tests`: gewoon programma zonder pakketten. Draai na elke wijziging `dotnet run -c Release --project tests/vibeRacingHub.Tests`.
 - `tools/vibeRacingHub.FpsTest`: FPS-meting met iRacing (uitleg in `README.md`). Sluit en start de overlay van de gebruiker, dus draai hem niet zelf terwijl iRacing open is. Test met `--overlay EXE` achter het testprogramma: die start een kopie met een eigen instellingenmap.
+- `tools/vibeRacingHub.WidgetTest` (`Widgettest.cmd`): FPS per widget tijdens het rijden. Opent zelf widgets op de linkermonitor en raakt de overlay van de gebruiker niet aan. Bouw of test niets zwaars terwijl hij meet.
 - Code en commentaar in het Engels, teksten op het scherm in het Nederlands.
 - Test een echt venster met `--data MAP`, dan blijven de instellingen van de gebruiker onaangeraakt.
 
 ## Vaste grenzen
-- **De overlay werkt altijd zonder Hub.** De overlay kent de Hub niet. De Hub leest of schrijft nooit `settings.json` van de overlay.
-- **Geen kopie van `vibeRacingOverlays.Data`.** Verbeteringen aan telemetrie of rekenwerk gaan in de repository van de overlay. Bewerk nooit bestanden in de submodule vanuit dit project.
+- **Onderdelen werken altijd zonder Hub** en kennen de Hub niet. Hun instellingen leest en schrijft alleen hun eigen code, ook als ze in de Hub draaien. Nooit twee programma's tegelijk op dezelfde instellingen.
+- **Geen kopie van `vibeRacingOverlays.Data`.** Verbeteringen aan telemetrie of rekenwerk gaan in de repository van de overlay. Bewerk nooit bestanden in een submodule vanuit dit project.
 - **Zo min mogelijk FPS-verlies is de belangrijkste eis** (gebruiker, 23-12-2026) en gaat boven uiterlijk en gemak. Zie `docs/plan.md`, "FPS en programmeertaal". Geen webtechniek voor iets dat tijdens het rijden draait. Lees alleen telemetrie als een onderdeel die nodig heeft. Gebruik `SourceMode.IRacing` buiten demo's: `Auto` levert zonder iRacing een nagemaakte race.
 - **iRacing:** vraag nooit om een iRacing-wachtwoord. Toon, bewaar en verstuur geen namen of customer-ID's van anderen zonder hun toestemming. Geen scraping. Zie `docs/plan.md`, hoofdstuk 7, en controleer de bronnen opnieuw voordat je iets met de data-API bouwt.
 - **Geen definitieve huisstijl.** Die volgt later uit de nieuwe UI-stijl van vibeRacingOverlays. Gebruik tot die tijd neutrale kleuren op één centrale plek.

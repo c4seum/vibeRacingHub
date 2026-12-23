@@ -4,7 +4,8 @@ using vibeRacingOverlays.Data.IRSdk;
 
 namespace vibeRacingHub.FpsTest
 {
-    sealed record Reading(double Fps, double Gpu, double Cpu, double Speed, bool InCar, bool Online, bool Replay);
+    /// <param name="Lap">Place on the track, 0 to 1; -1 = unknown.</param>
+    sealed record Reading(double Fps, double Gpu, double Cpu, double Speed, bool InCar, bool Online, bool Replay, double Lap = -1);
 
     interface ISim : IDisposable
     {
@@ -37,7 +38,7 @@ namespace vibeRacingHub.FpsTest
             var f = sdk.ReadFrame();
             if (f == null) return Stopwatch.GetElapsedTime(lastFrame).TotalSeconds < 2 ? last : null;
             lastFrame = Stopwatch.GetTimestamp();
-            return last = new Reading(f.Float("FrameRate"), Percent(f.Float("GpuUsage")), Percent(f.Float("CpuUsageFG")), f.Float("Speed"), f.Bool("IsOnTrack"), online, replay);
+            return last = new Reading(f.Float("FrameRate"), Percent(f.Float("GpuUsage")), Percent(f.Float("CpuUsageFG")), f.Float("Speed"), f.Bool("IsOnTrack"), online, replay, f.Float("LapDistPct"));
         }
 
         /// <summary>The SDK calls these percentages, but gives fractions; a busy processor goes over 1.</summary>

@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.IO;
-using vibeRacingHub.Dash;
+using vibeRacingDashboard;
 using vibeRacingHub.FpsTest;
 
 namespace vibeRacingHub.Tests

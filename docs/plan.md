@@ -1,15 +1,15 @@
 # Plan vibeRacingHub
 
-Opgesteld op 22 december 2026, bijgewerkt op 23 december: de Hub wordt een centraal programma met tegels en er komen meerdere dashboards. Wat al gekozen is en wat nog open staat, staat in [hoofdstuk 9](#9-open-keuzes).
+Opgesteld op 22 december 2026, bijgewerkt op 23 december: de Hub leest iRacing uit en laat overlays en dashboards daarop draaien, elk op een tabblad. Wat al gekozen is en wat nog open staat, staat in [hoofdstuk 9](#9-open-keuzes).
 
 ## 1. Samenvatting
 
 - **Belangrijkste eis:** zo min mogelijk FPS-verlies in iRacing. Bij elke keuze gaat dat voor uiterlijk en gemak ([FPS en programmeertaal](#fps-en-programmeertaal)).
-- **Vorm:** één Hub met een tegel per onderdeel. Vanuit de tegel installeer, start, toon, stop en werk je bij. Overlays, dashboards en liveries blijven eigen programma's; planners openen in de Hub.
-- **OpenAEC Installer:** het idee nemen we over, de code niet. We bouwen de tegelpagina zelf in WPF ([hoofdstuk 4](#4-architectuur)).
-- **Meerdere dashboards** in één programma, elk op een eigen scherm, zodat er maar één keer gelezen en gerekend wordt.
-- **Zelfde data als de overlays:** dezelfde bron en rekencode. De metingen, zoals brandstof per ronde, gaan ze delen, zodat overal hetzelfde getal staat.
-- **Volgorde:** eerst de Hub met tegels, dan de extra dashboards, dan de gedeelde metingen, dan team en planning.
+- **Vorm:** één Hub die iRacing één keer uitleest. Overlays en dashboards draaien in de Hub op die gegevens, elk op een eigen tabblad.
+- **Los te gebruiken:** elk onderdeel is ook een eigen programma, met dezelfde code en dezelfde instellingen. Het kent de Hub niet.
+- **OpenAEC Installer:** het idee van de tegels nemen we over, de code niet ([hoofdstuk 4](#4-architectuur)).
+- **Meerdere dashboards**, elk op een eigen scherm.
+- **Volgorde:** eerst de Hub met tabbladen en de dashboards (gebouwd), dan installeren en bijwerken, dan team en planning.
 - **Team en planning:** eerst lokaal, met bestanden en tekst om te delen. Live delen vraagt een server en komt pas als het lokaal bevalt.
 - **iRacing-login valt voorlopig af:** iRacing geeft op dit moment geen nieuwe client-ID's uit voor de data-API.
 
@@ -17,7 +17,7 @@ Opgesteld op 22 december 2026, bijgewerkt op 23 december: de Hub wordt een centr
 
 ![Schets van het hoofdscherm](schets-hoofdscherm.svg)
 
-De schets toont het eindbeeld. Kleuren en vormen zijn neutraal. De Hub kan later de nieuwe UI-stijl van vibeRacingOverlays overnemen.
+De schets is van vóór de tabbladen en toont vooral de tegels. De Hub heeft nu bovenin tabbladen, met de tegels op het eerste. Kleuren en vormen zijn neutraal. De Hub kan later de nieuwe UI-stijl van vibeRacingOverlays overnemen.
 
 - **Bovenin** staat het startprofiel, met één knop voor alles wat bij die race hoort.
 - **Filters** op status (actief, updates) en soort.
@@ -45,7 +45,7 @@ Omvang is relatief: **S** is een los scherm of rekenhulp, **M** heeft eigen opsl
 | **Stintplanner** | Endurancerijders | Wie rijdt wanneer, met pitstops en eindtijd | M | Brandstof vooraf, stoptijd, rijders | Stap 4 |
 | **Eventplanning** | Teamleiders | Agenda met tijdzones, taken en agenda-export (`.ics`) | M | Met de hand ingevoerd | Stap 4 |
 | **Teammanagement** | Teamleiders | Rijders, beschikbaarheid en rol per event | M lokaal, L live | Zelfgekozen namen, met toestemming | Stap 4, lokaal |
-| **Dashboards** | Rijders met een of meer extra schermen | Zoveel mogelijk race-informatie zonder het racebeeld te bedekken | L | Live telemetrie | Eerste is gebouwd, de rest is **stap 2** |
+| **Dashboards** | Rijders met een of meer extra schermen | Zoveel mogelijk race-informatie zonder het racebeeld te bedekken | L | Live telemetrie | Gebouwd |
 | **Sessielogboek** | Iedereen | Eigen rondetijden en verbruik per auto en circuit; vult de planners vanzelf | M | Live telemetrie van de eigen auto | Stap 5 |
 | **Setup-vergelijking** | Rijders die setups testen | Verschillen naast elkaar, met notities | M | Setup-export van iRacing of setup-info uit de sessie, eerst te onderzoeken | Stap 5 |
 | **Back-up van iRacing-instellingen** | Iedereen | Besturing en beeldinstellingen terugzetten na een update of nieuwe pc | S | Eigen bestanden in `Documenten\iRacing` | Stap 5 |
@@ -66,20 +66,42 @@ Ja, als programma dat de Hub start. Niet als module:
 
 ## 4. Architectuur
 
-### Opties
+### Gekozen: één Hub met modules die ook los werken
 
-| | A. Losse apps met launcher | B. Alles als module in één app | **C. Mengvorm (aanbevolen)** |
-|---|---|---|---|
-| Techniek | Elke tool een eigen exe | Eén WPF-app | WPF-Hub met lichte modules, plus losse processen voor live onderdelen |
-| Samenhang | Laag: elk zijn eigen data en venster | Hoog | Hoog voor planning, los waar dat veiliger is |
-| Als iets vastloopt | Alleen die tool | Alles, ook het dashboard | Planner kan de Hub meenemen; overlay en dashboard rijden door |
-| Installatie en updates | Veel installers | Eén | Eén Hub, plus de bestaande installers |
-| Elke kleine tool | Zwaar: eigen project, exe en venster | Licht | Licht |
-| Liveries | Past | Past niet zonder herbouw | Past |
+Gekozen door de gebruiker op 23 december 2026. Dit vervangt het eerdere voorstel, waarin alles wat tijdens het rijden draait een eigen programma was.
 
-**Aanbeveling: C.** De planners delen rijders, events en verbruik en horen dus bij elkaar. Alles wat tijdens het rijden draait, krijgt een eigen proces.
+```
+                    iRacing (gedeeld geheugen)
+                              │ één keer lezen en rekenen
+                   ┌──────────┴──────────┐
+                   │   vibeRacingHub     │
+                   │  Overzicht (tegels) │
+                   ├──────────┬──────────┤
+                   │ Overlays │Dashboards│  ← tabbladen, elk een module
+                   └──────────┴──────────┘
+Los:  vibeRacingOverlays.exe   vibeRacingDashboard.exe   (elk met eigen lezer)
+```
 
-**Regel om te kiezen:** gebruik je het tijdens het rijden, of heeft het een andere techniek? Dan een eigen proces. Anders een module.
+| | Eerder voorstel: losse programma's | **Gekozen: modules in de Hub** |
+|---|---|---|
+| iRacing uitlezen en rekenen | In elk programma | Eén keer |
+| Overal dezelfde getallen | Pas met een aparte koppeling | Vanzelf, ook brandstof per ronde en stints |
+| Alles in één venster | Nee | Ja, als tabbladen |
+| Los te gebruiken | Ja | Ja, met dezelfde code |
+| Als iets vastloopt | Alleen dat programma | **Kan alles meenemen**, ook de widgets |
+
+Dat laatste is de prijs. De Hub vangt fouten per onderdeel op en schrijft ze in een logboek, maar een echte crash sluit ook de overlays. Blijkt dat in de praktijk een probleem, dan is los draaien de uitweg.
+
+**Hoe het werkt:**
+
+- Elk onderdeel is een bibliotheek met één ingang: `OverlayModule` in de overlay en `DashboardModule` in het dashboard. Het losse programma is een dun venster om diezelfde ingang.
+- De ingang krijgt een lopende `TelemetryService` mee van de Hub, of maakt er zelf een als het programma los draait. Er gaat geen datastroom tussen programma's.
+- De Hub zit aan de onderdelen vast in één bestand (`Modules.cs`). Een nieuw onderdeel is daar één klasse erbij.
+- **Nooit twee keer tegelijk.** Los en in de Hub gebruiken dezelfde instellingen. Draait een onderdeel al los, dan toont de tegel dat met een knop "Overnemen in de Hub": die sluit het losse programma netjes af en gaat in de Hub verder. Start je het losse programma terwijl de Hub het al draait, dan komt het tabblad naar voren.
+- Een onderdeel dat uit staat, kost niets. Staan ze allemaal uit, dan leest de Hub iRacing niet.
+- Is de Hub geminimaliseerd, dan zijn alle tabbladen uit het venster en doen ze niets. Widgets en dashboards gaan door.
+
+**Liveries en planners.** De planners worden pagina's in de Hub. vibeRacingLiveries gebruikt een andere techniek en blijft een eigen programma, dat de Hub later kan starten.
 
 ### Wat we van de OpenAEC Installer gebruiken
 
@@ -103,18 +125,9 @@ Ideeën die we wel overnemen:
 - alleen downloaden uit de eigen repository van dat programma, nooit van een ander adres;
 - een duidelijke melding als GitHub even geen aanvragen meer toelaat, met de tijd waarop het weer kan.
 
-### De catalogus
+### Installeren en bijwerken vanuit een tegel
 
-Eén bestand in de Hub, `catalog.json`, beschrijft alle tegels. Een nieuw idee toevoegen is dan een regel erbij, zonder het hoofdscherm te verbouwen.
-
-| Soort tegel | Wat de Hub doet | Voorbeelden |
-|---|---|---|
-| `program` | Installeren, bijwerken, starten, tonen, stoppen | Overlays, dashboards, liveries |
-| `page` | Pagina in de Hub openen | Team en planning, brandstof vooraf |
-| `own` | Alleen starten en stoppen; de gebruiker wijst de exe aan | Spraakchat, stuursoftware |
-| `soon` | Niets, laat zien wat eraan komt | Sessielogboek |
-
-Per programma staat erin: naam, omschrijving, beeld, repository, naam in het Windows-register, exe, en hoe het getoond en gestopt wordt. De catalogus zit in de Hub zelf en wordt niet van internet gehaald. Zo kan niemand van buiten een tegel toevoegen die iets installeert.
+Nog niet gebouwd. Voor programma's die niet in de Hub draaien, komt er één bestand, `catalog.json`, met per programma: naam, omschrijving, repository, naam in het Windows-register en exe. De catalogus zit in de Hub zelf en wordt niet van internet gehaald. Zo kan niemand van buiten een tegel toevoegen die iets installeert.
 
 ### Techniek
 
@@ -122,14 +135,15 @@ Per programma staat erin: naam, omschrijving, beeld, repository, naam in het Win
 - **.NET 10** voor de Hub. De ondersteuning van .NET 8 is op 10 november 2026 gestopt; .NET 10 loopt tot november 2028 ([Microsoft](https://devblogs.microsoft.com/dotnet/dotnet-8-9-end-of-support/)). Een .NET 10-app kan de huidige `vibeRacingOverlays.Data` (`net8.0-windows`) gebruiken. Op deze pc staat nu alleen de .NET 8-SDK, dus het dashboard is voorlopig voor .NET 8 gebouwd. Overstappen is één regel per project.
 - **Geen pluginsysteem.** Modules zijn gewone klassen achter één kleine interface. Plugins van derden zijn pas zinvol als iemand erom vraagt.
 
-```
-src/
-  vibeRacingHub.Core        gegevens en rekenwerk: events, stints, brandstof (zonder UI, met tests)
-  vibeRacingHub.App         hoofdvenster met tegels, catalogus, installeren en starten, pagina's
-  vibeRacingHub.Dash        alle dashboards als één eigen exe (eerste is gebouwd)
-external/
-  vibeRacingOverlays        git-submodule op een vaste releasetag
-```
+Drie repository's, elk los te bouwen:
+
+| Repository | Wat | Zichtbaarheid |
+|---|---|---|
+| `vibeRacingOverlays` | Telemetrie en rekenwerk (`Data`), widgets en editor | Openbaar |
+| `vibeRacingDashboard` | Alle dashboards. Gebruikt `Data` uit de overlay | Privé |
+| `vibeRacingHub` | De Hub, de meetprogramma's en dit plan | Privé |
+
+De Hub bevat de andere twee als submodule in `external/`. `Directory.Build.props` zorgt dat het dashboard in de Hub dezelfde kopie van de overlay gebruikt als de widgets.
 
 ### FPS en programmeertaal
 
@@ -142,7 +156,7 @@ Gemeten op 23 december 2026 met een Ryzen 7 5800X3D en RTX 4070 SUPER, **zonder 
 | Dashboard, nagemaakte race | 3,4% (eerder 5 tot 6%) | 1,0% |
 | De overlay zoals die toen open stond | 16 tot 18% | 4,6% |
 
-Dit zijn geen FPS-cijfers. De videokaart draait zonder race op een lagere snelheid, dus de percentages kunnen tijdens een race anders zijn. Welke widgets de overlay toen toonde, is niet vastgelegd. Het geeft wel aan waar waarschijnlijk de meeste winst zit: **in de overlay**.
+Dit zijn geen FPS-cijfers. Die staan [hieronder](#gemeten-tijdens-het-rijden). De videokaart draait zonder race op een lagere snelheid, dus de percentages kunnen tijdens een race anders zijn. Welke widgets de overlay toen toonde, is niet vastgelegd. Het geeft wel aan waar waarschijnlijk de meeste winst zit: **in de overlay**.
 
 | Onderdeel | Keuze | Waarom |
 |---|---|---|
@@ -155,14 +169,32 @@ Dit zijn geen FPS-cijfers. De videokaart draait zonder race op een lagere snelhe
 
 Regels voor alles wat we bouwen:
 
-1. **Tijdens een race doet de Hub niets:** geen animaties, geen updatecontrole en geen telemetrie. Hij kan zichzelf na "Start alles" ook helemaal afsluiten.
+1. **Tijdens een race doet het venster van de Hub niets:** geen animaties, geen updatecontrole. Alleen de widgets en dashboards die aan staan, werken.
 2. **Alleen tekenen wat verandert**, met een lagere processorprioriteit dan iRacing en nooit doorzichtig als dat niet nodig is.
 3. **Eén grens voor alles samen:** overlay, dashboards en Hub, niet per programma. Voorstel: niet meer dan 1% FPS-verlies gemiddeld en geen zichtbare haperingen.
 4. **Eerst meten, dan uitbreiden.** Komt een nieuw dashboard boven de grens, dan gaat het niet mee.
 
+### Gemeten tijdens het rijden
+
+Gemeten op 23-12-2026 met `Widgettest.cmd`, in een online training op Paul Ricard. Drie rondes, widgets in hun standaardinstelling op het linkerscherm, over het beeld van iRacing (7680x1440, randloos). Zonder widgets: 103,7 FPS.
+
+| Wat er open stond | FPS-verlies | Processor (één kern = 100%) | Videokaart |
+|---|---|---|---|
+| Alle widgets samen | **5,5%** (± 0,9) | 13,1% | 2,33% |
+| Relative | **2,6%** (± 1,6) | 8,8% | 1,96% |
+| Inputs | niet meetbaar | 5,2% | |
+| Standings, Track map, Data blocks, Sectors, Fuel calculator, Weather, Delta, Pit rejoin, Corner speed, Fuel delta, Tires, Duel, Car settings | niet meetbaar | | |
+
+"Niet meetbaar" betekent: het verschil valt binnen de meetfout van ongeveer 1,6%. Het is dus geen bewijs dat zo'n widget niets kost.
+
+- **Niet los gemeten:** Faster class, Pit assist, Track rejoin, Radar en Flags. Die hadden op dat moment niets te tonen.
+- **Alles samen zit boven de voorgestelde grens van 1%.** Samen kosten de widgets ook meer dan de losse metingen bij elkaar opgeteld. De oorzaak is niet onderzocht; het aantal vensters is een mogelijkheid.
+- **Relative** is de enige widget met een meetbaar verlies. Bij vijftien losse metingen kan één uitschieter toeval zijn, maar Relative vraagt ook het meest van processor en videokaart.
+- De dashboards en de Hub zijn nog niet tijdens het rijden gemeten.
+
 ### Zelfde data als de overlays
 
-iRacing zet zijn telemetrie in gedeeld geheugen. Dat is al de centrale bron: overlays en dashboards lezen dezelfde waarden, alleen-lezen, zonder dat iRacing iets extra hoeft te doen. Het rekenwerk komt voor beide uit `vibeRacingOverlays.Data`, een los project zonder UI.
+iRacing zet zijn telemetrie in gedeeld geheugen. In de Hub leest één `TelemetryService` dat uit, 60 keer per seconde, en maakt daar 20 keer per seconde één overzicht van. Widgets en dashboards lezen allemaal datzelfde overzicht. Het rekenwerk zit in `vibeRacingOverlays.Data`, een los project zonder UI.
 
 **Wat kost dubbel rekenen?** Gemeten op 23 december 2026 op deze pc, met de nagemaakte race van 40 auto's:
 
@@ -174,34 +206,17 @@ iRacing zet zijn telemetrie in gedeeld geheugen. Dat is al de centrale bron: ove
 
 Het lezen uit het geheugen van iRacing zelf zit hier niet in; dat moet nog met iRacing worden gemeten. Een compacter eigen formaat dan JSON wordt goedkoper, maar elk programma moet het dan ook weer inlezen. Tekenen is het dure deel, niet rekenen.
 
-| Manier | Belasting | Overal dezelfde getallen | Overlay zelfstandig | |
-|---|---|---|---|---|
-| Elk programma leest en meet zelf (nu) | Laag | Nee: brandstof en pitverlies kunnen verschillen | Ja | |
-| Eén programma rekent en stuurt alles door | Hoger | Ja | Alleen met extra code voor als dat programma wegvalt | **Niet doen** |
-| **Zelf rekenen, metingen delen** | Laag | Ja, zodra beide dezelfde versie van `Data` gebruiken | Ja | **Aanbevolen** |
+Daarom draaien de onderdelen in één proces en sturen we niets door tussen programma's: doorsturen kost meer dan het rekenen zelf.
 
-**Zo wordt het:**
-
-1. **Eén keer per programma.** Alle dashboards zitten in één proces met één lezer. Een tweede of derde dashboard kost alleen tekenwerk. Er zijn dus nooit meer dan twee lezers: overlays en dashboards.
-2. **Metingen delen.** De meeste waarden komen rechtstreeks uit iRacing en zijn vanzelf gelijk. Verschil ontstaat alleen bij wat we zelf meten:
-   - Circuitvorm, pitverlies, bochtsnelheden en brandstofprofiel bewaart de overlay al in bestanden. Het dashboard gebruikt die nu nog niet en begint dus opnieuw.
-   - Brandstof per ronde, pitstops en stints staan alleen in het geheugen. Start je een dashboard halverwege, dan mist het de eerdere ronden.
-   - Oplossing: één gedeelde map met metingen. Eén programma schrijft, na een ronde of een pitstop; de andere lezen mee. Stopt de schrijver, dan neemt een ander het over. Er loopt dus geen datastroom.
-3. **De overlay merkt er niets van.** Zonder dashboard of Hub schrijft en leest hij gewoon zelf.
-
-Punt 2 is werk in `Data`, dus in de repository van de overlay. Afspraken over die code:
-
-- De Hub gebruikt `Data` als git-submodule. Kopiëren doen we niet; een eigen pakket (NuGet) kan later als bijwerken vaak werk kost.
-- Een verbetering aan `Data` gaat altijd in de repository van de overlay.
-- De Hub wijst naar een vaste versie en wordt bewust bijgewerkt. De tegel waarschuwt als overlay en dashboard te ver uit elkaar lopen.
+- **Metingen:** circuitvorm, pitverlies, bochtsnelheden en brandstofprofiel bewaart de Hub op de plek waar de overlay ze al bewaart. Het losse dashboard heeft een eigen map en meet dus opnieuw.
+- **Verbetering aan `Data`** gaat altijd in de repository van de overlay. Kopiëren doen we niet.
+- **De Hub wijst naar een vaste versie** van beide onderdelen en wordt bewust bijgewerkt.
 
 Punten uit de huidige code:
 
 - `SourceMode.Auto` start een **nagemaakte race** als iRacing niet draait. De Hub gebruikt daarom altijd `SourceMode.IRacing`, behalve in een demo.
-- De nieuwe telemetrie zit nog in geen release (de laatste is v1.5.0). De submodule staat op commit `9a3ba18`. Op `main` van de overlay staat inmiddels een verbetering van de brandstofberekening (`5aaec1f`); neem die mee bij de volgende stap. Zet de submodule op de eerstvolgende releasetag.
+- De modulevorm van de overlay staat op de tak `feature/hub-module` en nog in geen release (de laatste is v1.5.0). Zet de submodule na het samenvoegen op de eerstvolgende releasetag.
 - Het schakeltoerental van de auto ontbreekt nog in `Data`. Het dashboard gebruikt nu het hoogste toerental dat het zelf heeft gezien.
-
-De telemetrie draait alleen als een onderdeel die nodig heeft. Een open Hub met alleen de tegels leest niets.
 
 ### Installatie en updates
 
@@ -209,7 +224,7 @@ De telemetrie draait alleen als een onderdeel die nodig heeft. Een open Hub met 
 - **De overlay is er bijna klaar voor.** De release is openbaar, de installer kan stil draaien (`--silent`), meldt zijn map en versie in het Windows-register en kan stil worden verwijderd. Bij een draagbare versie wijst de gebruiker de exe aan.
 - **De Hub sluit de overlay eerst zelf netjes af.** De stille installer sluit hem anders geforceerd als hij niet op tijd reageert.
 - **Controle van downloads:** GitHub geeft van elk bestand een controlegetal (SHA-256). Klopt dat niet, dan wordt het bestand verwijderd en niets gestart. Dit bewijst dat het bestand gelijk is aan dat op GitHub, niet wie het gemaakt heeft: de installer die ik controleerde (1.4.0) heeft geen digitale handtekening. Windows kan daarom een waarschuwing tonen.
-- **Dashboards horen bij de Hub** en komen met dezelfde installatie mee. Dat voorkomt een aparte download uit een privé-repository.
+- **Overlays en dashboards zitten in de Hub** en komen met dezelfde installatie mee. Wie alleen de overlay wil, gebruikt de bestaande installer.
 - **Bijwerken gebeurt nooit vanzelf** en nooit tijdens een race. De Hub meldt het; de gebruiker klikt.
 - **De Hub zelf:** eerst een script voor een lokale testversie. Voor versie 1.0 [Velopack](https://docs.velopack.io/getting-started/csharp) proberen, dat installer en updates levert.
 - **Privé-repository's:** downloaden zonder inloggen kan alleen bij openbare releases. Zolang de Hub en liveries privé zijn, werken hun installatie en updates niet voor anderen. Bouw nooit een GitHub-sleutel in de app in.
@@ -219,10 +234,9 @@ De telemetrie draait alleen als een onderdeel die nodig heeft. Een open Hub met 
 | Wat valt uit | Gevolg | Aanpak |
 |---|---|---|
 | Fout in een planner | Melding in die module; de rest werkt door | Fouten per module opvangen, loggen en direct opslaan bij elke wijziging |
-| De Hub zelf | Overlay, dashboard en andere programma's draaien door | Onafhankelijk starten; de Hub sluit ze niet mee af |
-| De dashboards | Alleen die schermen | De Hub start het opnieuw, maximaal drie keer. Alle dashboards zitten in één proces, dus ze vallen samen uit |
-| De overlay | Alleen de widgets | De Hub toont "gestopt" met een startknop |
-| Een planner die blijft hangen | Het Hub-venster reageert niet | Zwaar werk buiten de UI. Een module kan de Hub nog steeds meenemen: dat is de prijs van modules in één app |
+| Fout in een widget, dashboard of tabblad | De rest werkt door | Fouten worden per onderdeel opgevangen en gelogd; een blok dat niet kan lezen, zegt dat zelf |
+| De Hub crasht | Widgets en dashboards zijn ook weg | Opnieuw starten zet alles terug zoals het stond. Los draaien voorkomt het |
+| Het venster van de Hub blijft hangen | Widgets en dashboards kunnen meehaperen, want ze delen één tekenthread | Zwaar werk buiten de UI houden. Meten of dit speelt; dan kunnen dashboards een eigen thread krijgen |
 
 Instellingen en events volgen het vangnet van de overlay: dagelijkse back-ups, een leesbare foutmelding en nooit stil terugvallen op standaardwaarden.
 
@@ -233,37 +247,42 @@ Instellingen en events volgen het vangnet van de overlay: dagelijkse back-ups, e
 - De Hub stopt alleen programma's die de gebruiker aanwijst, en vraagt ze netjes te sluiten. Geforceerd afsluiten kan iemands werk weggooien.
 - Alleen programma's die de gebruiker zelf heeft toegevoegd. Een geïmporteerd profiel start nooit iets zonder bevestiging.
 
-## 5. De overlay blijft zelfstandig
+## 5. Onderdelen blijven zelfstandig
 
-1. De overlay weet niet dat de Hub bestaat. Er komt geen verplichte koppeling in.
-2. Eigen installer, eigen updates en eigen instellingen blijven.
-3. De Hub gebruikt alleen wat de overlay nu al biedt:
-   - starten; een tweede start toont het venster dat al open is;
-   - netjes afsluiten met het bestaande signaal `Local\vibeRacingOverlays-exit-<proces-id>`.
-4. De Hub leest of schrijft `settings.json` van de overlay niet.
-5. Bij elke Hub-release: verwijder de Hub en controleer dat de overlay start, tekent en zijn layouts heeft.
-
-Wil de Hub later een layout kiezen, dan krijgt de overlay daarvoor een eigen, optionele opdracht. Dat is dan ook zonder Hub bruikbaar.
+1. De overlay en het dashboard weten niet dat de Hub bestaat. Er zit geen verplichte koppeling in.
+2. Elk heeft een eigen programma met eigen instellingen. De overlay houdt ook zijn eigen installer en updates.
+3. De Hub leest of schrijft de instellingen van een onderdeel nooit zelf. Dat doet de code van het onderdeel, ook als het in de Hub draait.
+4. Bij elke Hub-release: controleer dat overlay en dashboard ook zonder Hub starten, tekenen en hun instellingen houden.
 
 ## 6. Onderdelen in detail
 
 ### Meerdere dashboards
 
-Eén programma met meerdere vensters. Elk venster is een dashboard op een eigen scherm, dat zijn scherm en inhoud onthoudt. De Hub regelt welke dashboards bij welk startprofiel horen. Eén scherm kan ook tussen dashboards wisselen, met een toets of vanzelf.
+Eén module met meerdere vensters, in de repository `vibeRacingDashboard`. Elk venster is een dashboard dat zijn scherm onthoudt. Een lijst met kaarten opent en sluit ze en kiest het scherm.
 
-| Dashboard | Inhoud | Gegevens |
+| Dashboard | Inhoud | Stand |
 |---|---|---|
-| **Rijden** (gebouwd) | Versnelling, toeren, pedalen, delta, voor en achter, brandstof | Aanwezig |
-| **Stand** | Het hele veld per klasse: positie, gat, interval, laatste en beste ronde, stops, stint | Aanwezig |
-| **Strategie** | Brandstof en besparen, stops, waar je na een stop terugkomt, racetempo, stint | Aanwezig |
-| **Baan en verkeer** | Circuitkaart, radar, snellere klasse, duel voor en achter, vlaggen | Aanwezig |
-| **Auto** | Banden, auto-instellingen, pedaalgrafiek, sectoren, bochtsnelheden, weer | Aanwezig |
-| **Alles in één** | Stand, strategie, kaart en auto samen, voor een groot scherm | Aanwezig |
+| **Rijden** | Versnelling, toeren, pedalen, delta, voor en achter, brandstof. Wisselt zelf tussen race, kwalificatie en pit | Gebouwd |
+| **Raceoverzicht** | Stand, duel, brandstof, kaart, sectoren, pedalen, banden en instellingen op één groot scherm | Gebouwd |
+| **Stand** | Alle klassen: positie, gewonnen plaatsen, verschil, interval, laatste en beste ronde, stops, stint | Gebouwd |
+| **Strategie** | Brandstof, verbruik per ronde tegen het doel, waar je na een stop terugkomt, tijden, banden | Gebouwd |
+| **Baan en verkeer** | Circuitkaart, vlaggen, sneller verkeer, wie er om je heen rijdt | Gebouwd |
+| **Auto** | Pedaalgrafiek, banden, auto-instellingen, sectoren, weer | Gebouwd |
 
-- "Aanwezig" betekent dat `Data` het al berekent; het tekenen moet nog. Wat er in de praktijk van iRacing komt, verschilt per auto en sessie en moet met iRacing worden getest.
-- In de pitstraat wisselt alleen het dashboard dat jij daarvoor aanwijst naar de pitpagina.
+- "Gebouwd" betekent: werkt met de nagemaakte race. Wat er in de praktijk van iRacing komt, verschilt per auto en sessie en moet met iRacing worden getest.
 - Zelf een dashboard samenstellen uit blokken kan daarna. De blokken zijn daar al op gebouwd.
 - Geen namen: startnummer, positie en klasse ([hoofdstuk 7](#7-voorwaarden-van-iracing)).
+
+**Wat we van Track Thirty Two ONE leerden.** Bekeken op 23 december 2026, met toestemming van de gebruiker, op het eigen scherm en via de [website](https://www.trackthirtytwo.com/one). Het is een gesloten plug-in voor SimHub. De plug-in leest de sim één keer uit en voedt daarmee al hun dashboards: hetzelfde principe als onze Hub.
+
+| Idee | Bij ons |
+|---|---|
+| Eén bron voor alle schermen | De Hub |
+| Een dashboard per taak in plaats van één vol scherm | Zes dashboards |
+| Een groot overzicht voor naast je, een klein dashboard voor bij het stuur | Raceoverzicht en Rijden |
+| Zeggen dat er nog gemeten wordt in plaats van een half getal tonen | In elk blok |
+
+Hun [licentie](https://www.trackthirtytwo.com/eula) verbiedt hergebruik van formules, scripts, indelingen en beelden. We nemen alleen algemene ideeën over. Indeling, berekeningen, teksten en vormgeving zijn van onszelf. Hun bestanden zijn niet geopend.
 
 ### Vorm en belasting van een dashboard
 
@@ -274,7 +293,7 @@ Eén programma met meerdere vensters. Elk venster is een dashboard op een eigen 
 | Vertraging | Laag | Laag | Afhankelijk van wifi |
 | Geschikt voor OBS | Vensteropname | Ja | Niet van toepassing |
 
-**Aanbeveling:** een gewoon, ondoorzichtig WPF-venster in een eigen proces. Het hoeft niet doorzichtig over het spel te liggen, dus het kan eenvoudiger tekenen dan de overlay. Voeg de browserversie pas toe als er vraag naar is, en dan standaard uit en alleen op het eigen netwerk met een koppelcode.
+**Gekozen:** een gewoon, ondoorzichtig WPF-venster. Het hoeft niet doorzichtig over het spel te liggen, dus het kan eenvoudiger tekenen dan de overlay. Voeg de browserversie pas toe als er vraag naar is, en dan standaard uit en alleen op het eigen netwerk met een koppelcode.
 
 **Indeling:** een raster van blokken, liggend en staand. Pagina's voor Race, Kwalificatie en Pit; de pitpagina verschijnt vanzelf in de pitstraat.
 
@@ -292,14 +311,12 @@ Race, liggend
 ```
 
 - Onthoud de monitor als apparaat, niet als "scherm 4". Is hij weg, open dan niets over het racebeeld heen.
-- Het tekenwerk van de overlay zit nog in de overlay-app zelf. Het dashboard tekent daarom zijn eigen, eenvoudige blokken. Later kan de nieuwe UI-stijl worden overgenomen.
-
-**Stand op 22 december 2026:** de drie pagina's werken met de demo, liggend en staand. Schermkeuze, een ontbrekend scherm en onleesbare instellingen zijn getest op een pc met twee schermen. In de demo gebruikt het dashboard 3 tot 6% van één processorkern op 2560 x 1440. Nog niet getest: met iRacing zelf, met vier schermen, en een scherm dat tijdens het rijden wegvalt.
+- Het dashboard tekent zijn eigen, eenvoudige blokken. Later kan de nieuwe UI-stijl worden overgenomen.
 
 **FPS-impact:** nog niet gemeten; elk extra venster kost iets. Dus meten voordat het standaard aan staat:
 
-- Tekstblokken op 10 Hz, toerental en pedalen op 20 Hz, alleen hertekenen bij verandering. Zo is het gebouwd.
-- Meet met `tools/vibeRacingHub.FpsTest` (uitleg in de [README](../README.md#fps-meten)): stilstaand in de pitbox van een AI-sessie, niet in een replay. In een replay verbergen de meeste widgets zich.
+- Pedalen en toerental op 20 Hz, tekst op 10 Hz, grote tabellen op 2 Hz, en alleen hertekenen bij verandering. Zo is het gebouwd.
+- Meet met `tools/vibeRacingHub.FpsTest` (uitleg in de [README](../README.md#fps-meten-overlay-en-dashboard)): stilstaand in de pitbox van een AI-sessie, niet in een replay. In een replay verbergen de meeste widgets zich.
 - Voorstel voor de grens: niet meer dan 1% verlies gemiddeld en geen zichtbare haperingen.
 - Test ook een dashboardscherm met een andere verversingssnelheid dan de drie raceschermen.
 
@@ -380,22 +397,20 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 
 | Stap | Inhoud | Waar | Klaar als |
 |---|---|---|---|
-| **1. Hub met tegels** | Hoofdvenster, catalogus, status, starten, tonen, stoppen, startprofielen. Daarna installeren en bijwerken van de overlay | Hub | Je start overlay en dashboard met één klik, en de overlay werkt nog zonder Hub |
-| **2. Dashboards** | Meerdere vensters, dan Stand, Strategie, Baan en verkeer, Auto, Alles in één | Hub | Twee dashboards op twee schermen, en de FPS-meting blijft binnen de grens |
-| **3. Gedeelde metingen** | Metingen delen tussen overlay en dashboards | Overlay (`Data`) | Een dashboard dat halverwege start, toont hetzelfde verbruik als de overlay |
+| **1. Hub met tabbladen** (gebouwd) | Eén keer uitlezen, overlays en dashboards als tabblad, tegels met aan, uit en overnemen | Hub, overlay | Een race gereden met overlays en dashboards vanuit de Hub, en de losse programma's werken nog |
+| **2. Dashboards** (gebouwd) | Raceoverzicht, Stand, Strategie, Baan en verkeer, Auto, Rijden | Dashboard | Getest met iRacing, en de FPS-meting blijft binnen de grens |
+| **3. Installeren en bijwerken** | Installer voor de Hub, startprofielen, andere programma's starten | Hub | Je start alles voor een race met één klik |
 | **4. Team en planning** | Events, rijders, stintplanner, brandstof vooraf, iRating, checklist, delen als tekst en bestand | Hub | Een endurance is volledig in de Hub gepland en via chat gedeeld |
 | **5. Logboek en beheer** | Sessielogboek, setup-vergelijking, back-up van instellingen | Hub | De planner vult je eigen verbruik in |
 | **Versie 1.0** | Installer en updates van de Hub, definitieve UI-stijl | Hub | Een ander kan de Hub zonder hulp installeren |
 | **Daarna** | Server voor teams, browserdashboard, data-API | | Alleen als er vraag is en de regels het toelaten |
 
-- **Vóór stap 2:** een FPS-meting met iRacing (het programma ervoor is klaar) in vier standen: niets aan, alleen de overlay, alleen het dashboard, allebei. Dan is bekend waar de FPS heen gaat voordat er dashboards bij komen.
-- Stap 3 kan naast stap 2 lopen, omdat het in een andere repository gebeurt.
-- Meet daarna opnieuw na elk nieuw dashboard, niet pas na het laatste.
+- Meet na elke wijziging aan widgets of dashboards opnieuw, met de widgettest of de FPS-meting ([README](../README.md)).
 
 ## 9. Open keuzes
 
 1. ~~Wat komt als eerste?~~ Gekozen, zie onder.
-2. **Akkoord met dit plan?** Zelf bouwen in WPF met het idee van OpenAEC, programma's die zelf rekenen en metingen delen, en stap 1 eerst.
+2. ~~Losse programma's of modules?~~ Gekozen, zie onder.
 3. Taal van de Hub: Nederlands zoals liveries, Engels zoals de overlay, of beide.
 4. Welke programma's horen in je eerste startprofiel?
 5. Rijd je endurance met een vast team, en waar overleggen jullie? Dat bepaalt hoe delen moet werken.
@@ -412,3 +427,5 @@ Uit de [Terms of Use en EULA](https://iracingstudios.com/legal/terms-of-use-eula
 | 23-12-2026 | Er komen meerdere dashboards met zoveel mogelijk race-informatie |
 | 23-12-2026 | Dashboards gebruiken dezelfde data als de overlays |
 | 23-12-2026 | Zo min mogelijk FPS-verlies is de belangrijkste eis en gaat boven al het andere |
+| 23-12-2026 | Alle onderdelen werken in de Hub als tabblad. De Hub haalt de gegevens binnen en laat overlays en dashboards die gebruiken. Onderdelen blijven ook los te gebruiken; de overlay mag daarvoor worden verbouwd |
+| 23-12-2026 | Het dashboard krijgt een eigen repository: `vibeRacingDashboard` |

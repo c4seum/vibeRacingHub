@@ -1,3 +1,6 @@
 [submodule "external/vibeRacingOverlays"]
 	path = external/vibeRacingOverlays
 	url = https://github.com/c4seum/vibeRacingOverlays.git
+[submodule "external/vibeRacingDashboard"]
+	path = external/vibeRacingDashboard
+	url = https://github.com/c4seum/vibeRacingDashboard.git

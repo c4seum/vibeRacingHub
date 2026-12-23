@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Opens the widgets of the overlay one by one while driving and measures what each costs. Runs the widgets inside
+       this program (no overlay window, nothing of the user's settings). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>vibeRacingWidgetTest</AssemblyName>
+    <RootNamespace>vibeRacingHub.WidgetTest</RootNamespace>
+    <StartupObject>vibeRacingHub.WidgetTest.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\vibeRacingHub.FpsTest\vibeRacingHub.FpsTest.csproj" />
+    <ProjectReference Include="$(OverlaysSource)vibeRacingOverlays.App\vibeRacingOverlays.App.csproj" />
+    <InternalsVisibleTo Include="vibeRacingHub.Tests" />
+  </ItemGroup>
+
+</Project>

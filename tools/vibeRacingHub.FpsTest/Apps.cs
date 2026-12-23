@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
-using vibeRacingHub.Dash;
+using vibeRacingDashboard;
 
 namespace vibeRacingHub.FpsTest
 {
@@ -87,12 +87,16 @@ namespace vibeRacingHub.FpsTest
 
         public DashApp(string folder, ScreenInfo screen, bool demo = false)
         {
-            exe = Path.Combine(AppContext.BaseDirectory, "vibeRacingDash.exe");
+            exe = Path.Combine(AppContext.BaseDirectory, "vibeRacingDashboard.exe");
             if (!File.Exists(exe)) throw new StopException("Het dashboard ontbreekt: " + exe);
             data = folder;
             this.demo = demo;
             Directory.CreateDirectory(folder);
-            new DashSettings { Screen = screen.Id, ScreenName = screen.Name, FullScreen = true }.Save(Path.Combine(folder, "dashboard.json"));
+            // the race overview: the one with the most on it
+            var file = new DashFile();
+            var s = file.Of(Dash.Overview);
+            s.Screen = screen.Id; s.ScreenName = screen.Name; s.FullScreen = s.Open = true;
+            file.Save(Path.Combine(folder, "dashboards.json"));
         }
 
         /// <summary>The first screen the sim's window doesn't touch, null = none.</summary>
@@ -121,7 +125,7 @@ namespace vibeRacingHub.FpsTest
         {
             if (!Running) return;
             process.Refresh();
-            process.CloseMainWindow();
+            DashboardModule.AskToStop(data);
             if (!process.WaitForExit(8000)) { process.Kill(); process.WaitForExit(3000); }   // our own, with nothing to lose
         }
     }

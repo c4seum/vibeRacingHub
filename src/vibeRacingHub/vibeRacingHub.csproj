@@ -1,24 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The central program: reads iRacing once and runs the overlays and the dashboards on that, each on a tab. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <!-- .NET 10 once its SDK is on the build PC (docs/plan.md, chapter 4) -->
+    <!-- .NET 10 once its SDK is on the build PC -->
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>vibeRacingDash</AssemblyName>
-    <RootNamespace>vibeRacingHub.Dash</RootNamespace>
+    <AssemblyName>vibeRacingHub</AssemblyName>
+    <RootNamespace>vibeRacingHub</RootNamespace>
     <Version>0.1.0</Version>
-    <Product>vibeRacingHub Dashboard</Product>
+    <Product>vibeRacingHub</Product>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\external\vibeRacingOverlays\src\vibeRacingOverlays.Data\vibeRacingOverlays.Data.csproj" />
+    <ProjectReference Include="$(OverlaysSource)vibeRacingOverlays.App\vibeRacingOverlays.App.csproj" />
+    <ProjectReference Include="$(DashboardSource)vibeRacingDashboard\vibeRacingDashboard.csproj" />
     <InternalsVisibleTo Include="vibeRacingHub.Tests" />
-    <InternalsVisibleTo Include="vibeRacingFpsTest" />
   </ItemGroup>
 
 </Project>

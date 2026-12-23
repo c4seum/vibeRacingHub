@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Measures what the overlay and the dashboard cost in iRacing. The dashboard comes along as vibeRacingDash.exe. -->
+  <!-- Measures what the overlay and the dashboard cost in iRacing. The dashboard comes along as vibeRacingDashboard.exe. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
@@ -13,8 +13,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\vibeRacingHub.Dash\vibeRacingHub.Dash.csproj" />
+    <ProjectReference Include="$(DashboardSource)vibeRacingDashboard\vibeRacingDashboard.csproj" />
     <InternalsVisibleTo Include="vibeRacingHub.Tests" />
+    <InternalsVisibleTo Include="vibeRacingWidgetTest" />
   </ItemGroup>
 
 </Project>
